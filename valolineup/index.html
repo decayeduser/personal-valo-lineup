@@ -1,0 +1,4737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ValoLineup — Local</title>
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --surface: #121418;
+      --surface-2: #191c22;
+      --border: #242830;
+      --border-hover: #393f4d;
+      --text: #f2f4f7;
+      --muted: #8b92a1;
+      --accent: #e54858;
+      --accent-hover: #d13b4b;
+      --accent-soft: rgba(229, 72, 88, 0.13);
+      --attack: #fb7185;
+      --defense: #2dd4bf;
+      --stand: #34d399;
+      --bounce: #f59e0b;
+      --land: #f43f5e;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 22px;
+      background: rgba(11, 12, 14, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      width: 4px;
+      height: 20px;
+      background: var(--accent);
+      border-radius: 99px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+    }
+
+    .count-pill {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 16px 22px 40px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 0.79rem; }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-secondary { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--border-hover); background: #20242c; }
+
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+    .btn-ghost:hover:not(:disabled) { color: var(--text); border-color: var(--border-hover); background: var(--surface-2); }
+
+    .btn-danger { background: transparent; border-color: rgba(244, 63, 94, 0.35); color: #fb7185; }
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: var(--land);
+    }
+
+    .btn-enable { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.4); color: var(--stand); }
+    .btn-enable:hover:not(:disabled) {
+      background: rgba(52, 211, 153, 0.22);
+      border-color: var(--stand);
+      color: #fff;
+    }
+
+    /* View Tabs (Lineups / Archived) */
+    .view-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .view-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      background: var(--surface-2);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px var(--border-hover);
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--bounce);
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .icon-btn:hover { color: var(--text); background: var(--surface-2); }
+
+    /* Agent Picker Bar */
+    .agent-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .agent-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px 6px 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .agent-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    .agent-btn.active {
+      background: var(--surface-2);
+      border-color: var(--text);
+      color: #fff;
+    }
+
+    .agent-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .agent-btn.active .agent-avatar {
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .agent-avatar-sm {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      object-fit: cover;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    /* Ability Icon */
+    .ability-icon-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .ability-icon {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .ability-icon-sm {
+      width: 15px;
+      height: 15px;
+    }
+
+    .ability-badge-2x {
+      position: absolute;
+      right: -4px;
+      bottom: -3px;
+      font-size: 0.55rem;
+      font-weight: 800;
+      line-height: 1;
+      padding: 1px 2.5px;
+      border-radius: 3px;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Filters */
+    .filters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .field-inline {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .field-inline select,
+    .field-inline input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.88rem;
+      color: var(--text);
+      min-width: 140px;
+    }
+
+    .field-inline select:focus,
+    .field-inline input:focus,
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      outline: none;
+      border-color: var(--border-hover);
+      box-shadow: 0 0 0 2px rgba(242, 244, 247, 0.08);
+    }
+
+    .search-field { flex: 1 1 200px; }
+    .search-field input { width: 100%; }
+
+    .map-label-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ranked-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 0.76rem;
+      user-select: none;
+    }
+
+    .ranked-toggle input {
+      margin: 0;
+      min-width: auto;
+      padding: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .pool-edit-link {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+    .pool-edit-link:hover { color: var(--text); }
+
+    .pool-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pool-drawer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pool-drawer-row input {
+      flex: 1 1 280px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .pool-drawer-row input:focus {
+      outline: none;
+      border-color: var(--border-hover);
+      box-shadow: 0 0 0 2px rgba(242, 244, 247, 0.08);
+    }
+
+    .pool-preview {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg-btn + .seg-btn { border-left: 1px solid var(--border); }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active { background: var(--surface-2); color: #fff; font-weight: 600; }
+
+    /* Main Workspace Layout: Wide Rectangular Map + Lineup Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(520px, 780px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .workspace.no-map {
+      grid-template-columns: 1fr;
+    }
+
+    /* Rectangular Top-Down Map Panel */
+    .map-panel {
+      position: sticky;
+      top: 70px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .map-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .map-panel-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .map-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-stand { background: var(--stand); }
+    .dot-land { background: var(--land); }
+    .dot-bounce {
+      width: 7px;
+      height: 7px;
+      border-radius: 1.5px;
+      background: var(--bounce);
+      transform: rotate(45deg);
+    }
+
+    /* Wide rectangular map stage (16:10) with subtle tactical grid */
+    .map-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background-color: #08090b;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .map-stage.dragging {
+      cursor: grabbing;
+    }
+
+    /* Inner square map layer kept at exact 1:1 ratio so coordinates match PNG perfectly */
+    .map-viewport {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    .map-viewport img.map-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .map-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      pointer-events: none;
+    }
+
+    .map-lines-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* Clean thin animated dashes flowing Stand -> Bounces -> Land */
+    @keyframes lineupFlow {
+      from { stroke-dashoffset: 0; }
+      to   { stroke-dashoffset: -12; }
+    }
+
+    .lineup-line {
+      fill: none;
+      stroke: rgba(242, 244, 247, 0.45);
+      stroke-width: 1.4px;
+      stroke-dasharray: 5 7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      animation: lineupFlow 1.15s linear infinite;
+      transition: stroke 0.15s, stroke-width 0.15s;
+    }
+
+    .lineup-line.highlighted {
+      stroke: #fb7185;
+      stroke-width: 2px;
+      stroke-dasharray: 6 6;
+      animation-duration: 0.65s;
+    }
+
+    .map-pins-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      cursor: pointer;
+      pointer-events: auto;
+      padding: 0;
+      transition: transform 0.12s, box-shadow 0.12s, opacity 0.12s;
+    }
+
+    .map-pin-land {
+      width: 13px;
+      height: 13px;
+      background: var(--land);
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.6);
+      z-index: 4;
+    }
+
+    .map-pin-bulk {
+      width: 16px;
+      height: 16px;
+      background: var(--land);
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.65);
+      z-index: 5;
+    }
+
+    .pin-count-badge {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: #0b0c0e;
+      border: 1.5px solid #fff;
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      line-height: 12px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .map-pin-stand {
+      width: 11px;
+      height: 11px;
+      background: var(--stand);
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.65);
+      opacity: 0.95;
+      z-index: 5;
+    }
+
+    .map-pin.dimmed {
+      opacity: 0.26;
+    }
+    .map-pin.dimmed:hover {
+      opacity: 0.9;
+    }
+
+    .map-pin-bounce {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      border: 1.5px solid #fff;
+      background: var(--bounce);
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.6);
+      transform: translate(-50%, -50%) rotate(45deg);
+      opacity: 0.9;
+      z-index: 3;
+    }
+
+    .map-pin:hover,
+    .map-pin.highlighted {
+      transform: translate(-50%, -50%) scale(1.28);
+      opacity: 1;
+      z-index: 6;
+      box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.28), 0 0 8px rgba(244, 63, 94, 0.55);
+    }
+
+    .map-pin-stand.highlighted {
+      box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.28), 0 0 8px rgba(52, 211, 153, 0.65);
+    }
+
+    .map-pin-bounce:hover,
+    .map-pin-bounce.highlighted {
+      transform: translate(-50%, -50%) rotate(45deg) scale(1.28);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28), 0 0 8px rgba(245, 158, 11, 0.65);
+    }
+
+    .map-zoom-controls {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 8;
+      display: flex;
+      gap: 4px;
+    }
+
+    .zoom-btn {
+      background: rgba(11, 12, 14, 0.88);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 5px;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .zoom-btn:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-2);
+    }
+
+    .map-tooltip {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(11, 12, 14, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      color: var(--text);
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    .map-hint {
+      margin: 8px 0 0;
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    /* Cards Grid */
+    .lineup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .card:hover,
+    .card.highlighted {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #060708;
+      overflow: hidden;
+    }
+
+    .card-thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-badge-overlay {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .card-actions-overlay {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 4;
+      display: flex;
+      gap: 5px;
+    }
+
+    .card-edit-btn {
+      background: rgba(11, 12, 14, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0.88;
+      transition: opacity 0.15s, border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .card-edit-btn:hover {
+      opacity: 1;
+      border-color: var(--text);
+      background: var(--surface-2);
+    }
+    .card-edit-btn.enable {
+      background: rgba(16, 46, 36, 0.92);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: var(--stand);
+    }
+    .card-edit-btn.enable:hover {
+      background: rgba(52, 211, 153, 0.25);
+      border-color: var(--stand);
+      color: #fff;
+    }
+    .card-edit-btn.archive:hover {
+      border-color: var(--bounce);
+      color: var(--bounce);
+    }
+
+    /* Archived Tab View */
+    .archived-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .archived-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .archived-header-left h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .archived-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .archived-filters select,
+    .archived-filters input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      color: var(--text);
+      outline: none;
+    }
+    .archived-filters select:focus,
+    .archived-filters input:focus {
+      border-color: var(--border-hover);
+    }
+    .archived-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
+    }
+    .pill-archived {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: var(--bounce);
+    }
+
+    .card-body {
+      padding: 11px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-title { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--text); }
+    .card-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+
+    .meta-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(11, 12, 14, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pill-attack {
+      background: rgba(251, 113, 133, 0.12);
+      border-color: rgba(251, 113, 133, 0.35);
+      color: var(--attack);
+    }
+    .pill-defense {
+      background: rgba(45, 212, 191, 0.12);
+      border-color: rgba(45, 212, 191, 0.35);
+      color: var(--defense);
+    }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .tag {
+      font-size: 0.73rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+    .empty-state p { margin: 0 0 14px; font-size: 0.96rem; }
+
+    /* Modals */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.76); }
+
+    .modal-panel {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 740px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px 18px;
+    }
+
+    .modal-panel-lg { max-width: 920px; }
+    .modal-panel-sm { max-width: 470px; }
+    .modal-top { z-index: 65; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      display: inline-block;
+    }
+    .status-dot.connected { background: var(--stand); }
+    .status-dot.pending { background: var(--bounce); }
+
+    .config-section {
+      padding: 12px 0;
+    }
+    .config-section + .config-section {
+      border-top: 1px solid var(--border);
+    }
+    .config-section-title {
+      margin: 0 0 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .autoload-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius);
+      font-size: 0.86rem;
+    }
+    .autoload-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .bulk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bulk-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .bulk-item:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-2);
+    }
+
+    .bulk-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .bulk-item-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .bulk-item-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .confirm-text {
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .confirm-sub {
+      margin: 0 0 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .folder-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .folder-box strong { color: var(--text); }
+
+    .folder-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .folder-tip {
+      margin: 8px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .folder-tip code {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--text);
+      font-size: 0.76rem;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.12rem; }
+
+    /* Detail Video Player */
+    .video-wrap {
+      background: #000;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .video-wrap video { width: 100%; max-height: 62vh; display: block; }
+
+    .player-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .player-controls-left,
+    .player-controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .speed-group { display: inline-flex; align-items: center; gap: 4px; }
+    .muted { color: var(--muted); font-size: 0.83rem; }
+
+    .speed-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .speed-btn:hover { color: var(--text); }
+    .speed-btn.active {
+      background: var(--surface-2);
+      border-color: var(--text);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .notes-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .notes-label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .notes-box p { margin: 0; white-space: pre-wrap; font-size: 0.9rem; }
+
+    /* Form */
+    .form-body { display: flex; flex-direction: column; gap: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .form-span-2 { grid-column: span 2; }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .form-field textarea { resize: vertical; }
+
+    .form-agent-picker {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-agent-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px 6px 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .form-agent-btn:hover { color: var(--text); border-color: var(--border-hover); }
+    .form-agent-btn.active {
+      background: var(--surface-2);
+      border-color: var(--text);
+      color: #fff;
+    }
+    .form-agent-btn img {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+
+    .ability-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    /* Form Pin Picker (Rectangular) */
+    .pin-picker-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pin-mode-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pin-mode-btn.active-stand {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: var(--stand);
+      color: #fff;
+    }
+
+    .pin-mode-btn.active-bounce {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--bounce);
+      color: #fff;
+    }
+
+    .pin-mode-btn.active-land {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: var(--land);
+      color: #fff;
+    }
+
+    .form-map-stage {
+      aspect-ratio: 16 / 10;
+      cursor: crosshair;
+    }
+
+    .form-map-stage.dragging {
+      cursor: grabbing;
+    }
+
+    .form-error {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid var(--land);
+      color: #fda4af;
+      font-size: 0.86rem;
+    }
+
+    /* Drop Zone */
+    .drop-zone {
+      border: 1.5px dashed var(--border-hover);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--text);
+      background: var(--surface-2);
+    }
+    .drop-zone p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+
+    .preview-video {
+      margin-top: 10px;
+      width: 100%;
+      max-height: 220px;
+      border-radius: 6px;
+      background: #000;
+    }
+
+    /* Tag picker */
+    .tag-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.79rem;
+      cursor: pointer;
+    }
+    .tag-chip:hover { color: var(--text); border-color: var(--border-hover); }
+    .tag-chip.selected {
+      background: var(--surface-2);
+      border-color: var(--text);
+      color: #fff;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .map-panel {
+        position: static;
+        max-width: 820px;
+        margin: 0 auto;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-span-2 { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1>ValoLineup</h1>
+      <div class="view-tabs" role="tablist" aria-label="View">
+        <button id="tabActiveBtn" class="view-tab active" type="button" role="tab" aria-selected="true">Lineups</button>
+        <button id="tabArchivedBtn" class="view-tab" type="button" role="tab" aria-selected="false">
+          Archived <span id="archivedTabCount" class="tab-badge hidden">0</span>
+        </button>
+      </div>
+      <span id="lineupCount" class="count-pill">0 lineups</span>
+      <span id="storageInfo" class="count-pill hidden">0 MB</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="openConfigBtn" class="btn btn-secondary btn-sm" type="button">
+        <span id="folderStatusDot" class="status-dot"></span>
+        <span>Config</span>
+      </button>
+      <button id="openAddBtn" class="btn btn-primary" type="button">+ Add Lineup</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Auto-load saved folder banner (shown only if browser requires 1 click to re-grant permission after restart) -->
+    <div id="autoLoadBanner" class="autoload-banner hidden">
+      <span id="autoLoadText">Saved folder ready to auto-load.</span>
+      <div class="autoload-banner-actions">
+        <button id="autoLoadResumeBtn" class="btn btn-primary btn-sm" type="button">Load Folder</button>
+        <button id="autoLoadChangeBtn" class="btn btn-ghost btn-sm" type="button">Change Folder</button>
+        <button id="autoLoadDismissBtn" class="icon-btn" type="button" aria-label="Dismiss">&times;</button>
+      </div>
+    </div>
+
+    <div id="activeView">
+      <!-- Agent selector with local high-res portraits (defaults to Sova) -->
+      <section id="agentBar" class="agent-bar" aria-label="Select agent"></section>
+
+    <section class="filters" aria-label="Filter lineups">
+      <div class="filter-row">
+        <div class="field-inline">
+          <div class="map-label-row">
+            <span>Map</span>
+            <label class="ranked-toggle" title="Only show maps in your Ranked Pool">
+              <input id="rankedPoolToggle" type="checkbox" checked />
+              <span>Ranked Pool</span>
+            </label>
+          </div>
+          <select id="filterMap">
+            <option value="">All Maps</option>
+          </select>
+        </div>
+
+        <div id="abilityFilterWrap" class="field-inline hidden">
+          <span>Ability</span>
+          <div class="seg-group" id="filterAbilityGroup" role="group" aria-label="Filter by ability"></div>
+        </div>
+
+        <div class="field-inline">
+          <span>Side</span>
+          <div class="seg-group" id="filterSideGroup" role="group" aria-label="Filter by side">
+            <button type="button" class="seg-btn active" data-value="">All</button>
+            <button type="button" class="seg-btn" data-value="Attack">Attack</button>
+            <button type="button" class="seg-btn" data-value="Defense">Defense</button>
+          </div>
+        </div>
+
+        <label class="field-inline search-field">
+          <span>Search</span>
+          <input
+            id="filterSearch"
+            type="search"
+            placeholder="Title, ability, tag, notes... ( / )"
+            autocomplete="off"
+          />
+        </label>
+
+        <button id="clearFiltersBtn" class="btn btn-ghost" type="button">Reset</button>
+      </div>
+    </section>
+
+    <section id="workspace" class="workspace">
+      <!-- Rectangular Draggable/Zoomable Top-Down Map View -->
+      <aside id="mapPanel" class="map-panel" aria-label="Top-down map view">
+        <div class="map-panel-header">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h2 id="mapPanelTitle" class="map-panel-title">Ascent — Top View</h2>
+            <button id="bulkCloseBtn" class="btn btn-secondary btn-sm hidden" type="button">Bulk Close Pins</button>
+          </div>
+          <div class="map-legend">
+            <span class="legend-item"><span class="dot dot-stand"></span>Stand</span>
+            <span class="legend-item"><span class="dot dot-bounce"></span>Bounce</span>
+            <span class="legend-item"><span class="dot dot-land"></span>Land</span>
+          </div>
+        </div>
+        <div id="mainMapStage" class="map-stage">
+          <div id="mainMapViewport" class="map-viewport">
+            <img id="mainMapImg" class="map-img" alt="Map top-down view" draggable="false" />
+            <svg id="mainMapSvg" class="map-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <g id="mainMapLines"></g>
+            </svg>
+            <div id="mainMapPins" class="map-pins-layer"></div>
+          </div>
+          <div id="mainMapFallback" class="map-fallback hidden">
+            Map image not found in ./assets/maps/
+          </div>
+          <div class="map-zoom-controls">
+            <button id="mainZoomIn" class="zoom-btn" type="button" title="Zoom in">+</button>
+            <button id="mainZoomOut" class="zoom-btn" type="button" title="Zoom out">&minus;</button>
+            <button id="mainZoomReset" class="zoom-btn" type="button" title="Reset view">Reset</button>
+          </div>
+          <div id="mainMapTooltip" class="map-tooltip hidden"></div>
+        </div>
+        <p id="mapHint" class="map-hint">Drag to pan, scroll to zoom. Click a pin to open the lineup clip.</p>
+      </aside>
+
+      <!-- Lineup Cards -->
+      <section id="gridSection">
+        <div id="lineupGrid" class="lineup-grid"></div>
+        <div id="emptyState" class="empty-state hidden">
+          <p id="emptyMessage">No lineups yet.</p>
+          <button id="emptyActionBtn" class="btn btn-primary" type="button">+ Add Your First Lineup</button>
+        </div>
+      </section>
+    </section>
+    </div>
+
+    <!-- Archived Lineups Tab -->
+    <section id="archivedView" class="archived-view hidden" aria-label="Archived lineups">
+      <div class="archived-header">
+        <div class="archived-header-left">
+          <h2>Archived Lineups</h2>
+          <span id="archivedCountPill" class="count-pill">0 archived</span>
+        </div>
+        <div class="archived-filters">
+          <select id="archivedFilterAgent" aria-label="Filter archived by agent">
+            <option value="">All Agents</option>
+          </select>
+          <select id="archivedFilterMap" aria-label="Filter archived by map">
+            <option value="">All Maps</option>
+          </select>
+          <input id="archivedFilterSearch" type="search" placeholder="Search archived..." autocomplete="off" />
+          <button id="enableAllArchivedBtn" class="btn btn-enable btn-sm hidden" type="button">Enable All</button>
+        </div>
+      </div>
+      <div id="archivedGrid" class="archived-grid"></div>
+      <div id="archivedEmptyState" class="empty-state hidden">
+        <p id="archivedEmptyMessage">No archived lineups yet. Click Archive on any lineup to hide it here without deleting.</p>
+        <button id="backToActiveBtn" class="btn btn-secondary" type="button">&larr; Back to Lineups</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Video Player / Detail Modal -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-backdrop" data-close="detail"></div>
+    <div class="modal-panel modal-panel-lg">
+      <div class="modal-header">
+        <div>
+          <div id="detailMeta" class="meta-pills"></div>
+          <h2 id="detailTitle"></h2>
+        </div>
+        <button class="icon-btn" type="button" data-close="detail" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="video-wrap">
+        <video id="detailVideo" controls playsinline preload="metadata"></video>
+      </div>
+
+      <div class="player-bar">
+        <div class="player-controls-left">
+          <label class="checkbox-inline">
+            <input id="loopToggle" type="checkbox" checked />
+            <span>Loop</span>
+          </label>
+          <div class="speed-group" id="speedGroup" role="group" aria-label="Playback speed">
+            <span class="muted">Speed:</span>
+            <button type="button" class="speed-btn" data-rate="0.25">0.25x</button>
+            <button type="button" class="speed-btn" data-rate="0.5">0.5x</button>
+            <button type="button" class="speed-btn" data-rate="0.75">0.75x</button>
+            <button type="button" class="speed-btn active" data-rate="1">1x</button>
+          </div>
+        </div>
+
+        <div class="player-controls-right">
+          <button id="saveFileLineupBtn" class="btn btn-ghost btn-sm" type="button" title="Save this lineup as 1-by-1 files">Save Files</button>
+          <button id="archiveLineupBtn" class="btn btn-secondary" type="button">Archive</button>
+          <button id="editLineupBtn" class="btn btn-secondary" type="button">Edit</button>
+          <button id="deleteLineupBtn" class="btn btn-danger" type="button">Delete</button>
+        </div>
+      </div>
+
+      <div id="detailTags" class="tag-list"></div>
+      <div id="detailNotesWrap" class="notes-box hidden">
+        <span class="notes-label">Notes</span>
+        <p id="detailNotes"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Lineup Modal -->
+  <div id="formModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+    <div class="modal-backdrop" data-close="form"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="formModalTitle">Add Lineup</h2>
+        <button class="icon-btn" type="button" data-close="form" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="lineupForm" class="form-body" novalidate>
+        <input type="hidden" id="formId" />
+        <input type="hidden" id="formExistingVideoId" />
+        <input type="hidden" id="formAgent" value="Sova" />
+
+        <div id="formError" class="form-error hidden" role="alert"></div>
+
+        <div class="form-grid">
+          <label class="form-field form-span-2">
+            <span>Title *</span>
+            <input id="formTitle" type="text" required placeholder="e.g. A Default Post-Plant from A Main" />
+          </label>
+
+          <div class="form-field form-span-2">
+            <span>Agent *</span>
+            <div id="formAgentPicker" class="form-agent-picker"></div>
+          </div>
+
+          <label class="form-field">
+            <span>Map *</span>
+            <select id="formMap" required></select>
+          </label>
+
+          <label class="form-field">
+            <span>Side *</span>
+            <select id="formSide" required>
+              <option value="Attack">Attack</option>
+              <option value="Defense">Defense</option>
+            </select>
+          </label>
+
+          <div class="form-field form-span-2">
+            <span>Ability</span>
+            <div id="formAbilityQuick" class="ability-quick hidden"></div>
+            <input id="formAbility" type="text" placeholder="e.g. Recon, Shock, 2x Shock, Molly, Knife, Flash, M-Pulse" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <span>Video Clip (.mp4 / .webm) *</span>
+          <div id="dropZone" class="drop-zone" tabindex="0">
+            <input id="formVideoInput" type="file" accept=".mp4,.webm,video/mp4,video/webm" hidden />
+            <p id="dropZoneLabel">Drag &amp; drop a video clip here, or <strong>click to browse</strong></p>
+            <video id="formVideoPreview" class="preview-video hidden" controls muted playsinline></video>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <span>Map Path (Optional — click map for Stand, Bounce corners, and Land; click a bounce diamond to remove it)</span>
+          <div class="pin-picker-toolbar">
+            <div class="pin-mode-group">
+              <button id="pinModeStandBtn" class="btn btn-ghost btn-sm pin-mode-btn active-stand" type="button">
+                <span class="dot dot-stand"></span> Stand
+              </button>
+              <button id="pinModeBounceBtn" class="btn btn-ghost btn-sm pin-mode-btn" type="button">
+                <span class="dot dot-bounce"></span> <span id="bounceBtnLabel">Add Bounce</span>
+              </button>
+              <button id="pinModeLandBtn" class="btn btn-ghost btn-sm pin-mode-btn" type="button">
+                <span class="dot dot-land"></span> Land
+              </button>
+            </div>
+            <div class="pin-mode-group">
+              <button id="undoBounceBtn" class="btn btn-ghost btn-sm hidden" type="button">Undo Bounce</button>
+              <button id="clearPinsBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+            </div>
+          </div>
+          <div id="formMapStage" class="map-stage form-map-stage">
+            <div id="formMapViewport" class="map-viewport">
+              <img id="formMapImg" class="map-img" alt="Form map top view" draggable="false" />
+              <svg id="formMapSvg" class="map-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <g id="formMapLines"></g>
+              </svg>
+              <div id="formMapPins" class="map-pins-layer"></div>
+            </div>
+            <div id="formMapFallback" class="map-fallback hidden">Map image not found in ./assets/maps/</div>
+            <div class="map-zoom-controls">
+              <button id="formZoomIn" class="zoom-btn" type="button" title="Zoom in">+</button>
+              <button id="formZoomOut" class="zoom-btn" type="button" title="Zoom out">&minus;</button>
+              <button id="formZoomReset" class="zoom-btn" type="button" title="Reset view">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <span>Throw Tags</span>
+          <div id="tagPicker" class="tag-picker"></div>
+          <input
+            id="formCustomTags"
+            type="text"
+            placeholder="Extra custom tags (comma-separated, optional)"
+          />
+        </div>
+
+        <label class="form-field">
+          <span>Notes</span>
+          <textarea
+            id="formNotes"
+            rows="3"
+            placeholder="Quick HUD cue, corner to stand in, bounce details..."
+          ></textarea>
+        </label>
+
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" data-close="form">Cancel</button>
+          <button id="formSubmitBtn" class="btn btn-primary" type="submit">Save Lineup</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bulk Pin Picker Modal (when clicking a bulked pin with count badge) -->
+  <div id="bulkPickerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bulkPickerTitle">
+    <div class="modal-backdrop" data-close="bulkPicker"></div>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <h2 id="bulkPickerTitle">Bulked Lineups</h2>
+        <button class="icon-btn" type="button" data-close="bulkPicker" aria-label="Close">&times;</button>
+      </div>
+      <div id="bulkPickerList" class="bulk-list"></div>
+    </div>
+  </div>
+
+  <!-- Verify Bulk Confirmation Modal ("Do you want to bulk?") -->
+  <div id="bulkConfirmModal" class="modal modal-top hidden" role="dialog" aria-modal="true" aria-labelledby="bulkConfirmTitle">
+    <div class="modal-backdrop" id="bulkConfirmBackdrop"></div>
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <h2 id="bulkConfirmTitle">Do you want to bulk?</h2>
+      </div>
+      <p id="bulkConfirmMessage" class="confirm-text"></p>
+      <div id="bulkConfirmDetails" class="confirm-sub"></div>
+      <div class="form-actions">
+        <button id="bulkConfirmNoBtn" class="btn btn-ghost" type="button">No, Keep Separate</button>
+        <button id="bulkConfirmYesBtn" class="btn btn-primary" type="button">Yes, Bulk Together</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Config Modal (Lineups Folder + Edit Ranked Pool) -->
+  <div id="configModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="configModalTitle">
+    <div class="modal-backdrop" data-close="config"></div>
+    <div class="modal-panel" style="max-width: 560px;">
+      <div class="modal-header">
+        <h2 id="configModalTitle">Config</h2>
+        <button class="icon-btn" type="button" data-close="config" aria-label="Close">&times;</button>
+      </div>
+
+      <!-- Section 1: Lineups Folder -->
+      <section class="config-section">
+        <h3 class="config-section-title">Lineups Folder (1-by-1 Files)</h3>
+        <div id="folderStatusBox" class="folder-box"></div>
+
+        <div class="folder-actions">
+          <button id="resumeFolderBtn" class="btn btn-primary btn-sm hidden" type="button">Load Saved Folder</button>
+          <button id="connectFolderBtn" class="btn btn-primary btn-sm" type="button">Choose Folder</button>
+          <button id="syncFolderBtn" class="btn btn-secondary btn-sm hidden" type="button">Sync Now</button>
+          <button id="disconnectFolderBtn" class="btn btn-ghost btn-sm hidden" type="button">Disconnect</button>
+          <button id="loadFolderBtn" class="btn btn-secondary btn-sm" type="button">Load Folder Files</button>
+          <button id="exportAllFilesBtn" class="btn btn-ghost btn-sm" type="button">Download All 1-by-1</button>
+        </div>
+        <input id="loadFolderInput" type="file" webkitdirectory directory multiple hidden />
+
+        <p id="folderFeedback" class="confirm-sub hidden"></p>
+        <p class="folder-tip">
+          Each lineup is stored as individual 1-by-1 files (<code>&lt;map&gt;-&lt;agent&gt;-&lt;title&gt;-&lt;id&gt;.json</code> + video).<br />
+          When opened via <code>http://localhost:8000</code> (<code>python3 -m http.server 8000</code>) in Chrome/Edge/Brave, your chosen folder auto-loads when the browser opens and auto-saves every change. You can change the folder location anytime with <strong>Change Folder</strong>.
+        </p>
+      </section>
+
+      <!-- Section 2: Ranked Map Pool -->
+      <section class="config-section">
+        <h3 class="config-section-title">Edit Ranked Map Pool</h3>
+        <div class="pool-drawer-row">
+          <input
+            id="rankedPoolInput"
+            type="text"
+            placeholder="Paste ranked maps here (comma, space, or newline — e.g. Ascent, Bind, Haven...)"
+            autocomplete="off"
+          />
+          <button id="resetPoolBtn" class="btn btn-ghost btn-sm" type="button">Default Pool</button>
+        </div>
+        <div id="poolPreview" class="pool-preview" style="margin-top: 8px;"></div>
+      </section>
+
+      <div class="form-actions">
+        <button class="btn btn-secondary" type="button" data-close="config">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auto-generated 1-by-1 lineups manifest so index.html works directly via file:// with no terminal -->
+  <script src="./lineups/index.js"></script>
+  <script>
+    (() => {
+      function makeSvgDataUri(svg) {
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
+      }
+
+      const FALLBACK_AGENT = makeSvgDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="10" fill="#181b20"/>
+          <circle cx="32" cy="24" r="10" fill="#8b92a1"/>
+          <path d="M16 52 C18 40 46 40 48 52" fill="#8b92a1"/>
+        </svg>
+      `);
+
+      const FALLBACK_ABILITY = makeSvgDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="8" fill="none" stroke="#8b92a1" stroke-width="2.2"/>
+          <circle cx="16" cy="16" r="2.4" fill="#f2f4f7"/>
+        </svg>
+      `);
+
+      // Local high-res assets stored in ./assets/maps, ./assets/agents, ./assets/abilities
+      const MAP_IMAGES = {
+        "Abyss": "./assets/maps/abyss.png",
+        "Ascent": "./assets/maps/ascent.png",
+        "Bind": "./assets/maps/bind.png",
+        "Breeze": "./assets/maps/breeze.png",
+        "Corrode": "./assets/maps/corrode.png",
+        "Fracture": "./assets/maps/fracture.png",
+        "Haven": "./assets/maps/haven.png",
+        "Icebox": "./assets/maps/icebox.png",
+        "Lotus": "./assets/maps/lotus.png",
+        "Pearl": "./assets/maps/pearl.png",
+        "Split": "./assets/maps/split.png",
+        "Summit": "./assets/maps/summit.png",
+        "Sunset": "./assets/maps/sunset.png"
+      };
+
+      const VALO_DATA = {
+        maps: Object.keys(MAP_IMAGES),
+        agents: [
+          {
+            id: "Sova",
+            name: "Sova",
+            image: "./assets/agents/sova.png",
+            abilities: ["Recon", "Shock", "2x Shock"]
+          },
+          {
+            id: "Brim",
+            name: "Brim",
+            image: "./assets/agents/brim.png",
+            abilities: ["Molly"]
+          },
+          {
+            id: "Kayo",
+            name: "Kayo",
+            image: "./assets/agents/kayo.png",
+            abilities: ["Knife", "Flash", "Molly"]
+          },
+          {
+            id: "Miks",
+            name: "Miks",
+            image: "./assets/agents/miks.png",
+            abilities: ["M-Pulse"]
+          }
+        ],
+        commonTags: [
+          "Stand", "Jump", "Run", "Walk", "Crouch",
+          "Left Click", "Right Click", "1 Bounce", "2 Bounce",
+          "1 Bar", "2 Bars", "Full Charge", "Post-Plant",
+          "Default", "One-Way", "Retake"
+        ]
+      };
+
+      const ABILITY_IMAGES = {
+        "sova:recon": "./assets/abilities/sova-recon.png",
+        "sova:shock": "./assets/abilities/sova-shock.png",
+        "sova:2x shock": "./assets/abilities/sova-shock.png",
+        "brim:molly": "./assets/abilities/brim-molly.png",
+        "kayo:knife": "./assets/abilities/kayo-knife.png",
+        "kayo:flash": "./assets/abilities/kayo-flash.png",
+        "kayo:molly": "./assets/abilities/kayo-molly.png",
+        "miks:m-pulse": "./assets/abilities/miks-m-pulse.png"
+      };
+
+      const AGENT_BY_ID = Object.fromEntries(VALO_DATA.agents.map((a) => [a.id, a]));
+      const DEFAULT_AGENT = "Sova";
+      const DEFAULT_MAP = "Ascent";
+      const RANKED_POOL_KEY = "valolineup_ranked_pool_v1";
+      const DEFAULT_RANKED_POOL = ["Abyss", "Bind", "Corrode", "Haven", "Lotus", "Summit", "Sunset"];
+
+      function loadSavedRankedPool() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(RANKED_POOL_KEY) || "null");
+          if (Array.isArray(parsed)) {
+            const valid = parsed.filter((m) => VALO_DATA.maps.includes(m));
+            if (valid.length > 0) return valid;
+          }
+        } catch (_) {}
+        return [...DEFAULT_RANKED_POOL];
+      }
+
+      const initialRankedPool = loadSavedRankedPool();
+      const initialMap = initialRankedPool.includes(DEFAULT_MAP) ? DEFAULT_MAP : initialRankedPool[0];
+
+      const DB_NAME = "valolineup_local_db";
+      const DB_VERSION = 2;
+      const STORE_LINEUPS = "lineups";
+      const STORE_VIDEOS = "videos";
+      const STORE_SETTINGS = "settings";
+      const BULK_DISTANCE = 5.5;
+      const LOCAL_EDITS_KEY = "valolineup_local_edits_v1";
+      const SERVER_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8765" : "";
+
+      const state = {
+        db: null,
+        serverMode: false,
+        dirHandle: null,
+        savedDirHandle: null,
+        lineups: [],
+        videoUrls: new Map(),
+        viewTab: "active",
+        archivedFilters: {
+          agent: "",
+          map: "",
+          search: ""
+        },
+        rankedPool: initialRankedPool,
+        rankedOnly: true,
+        filters: {
+          agent: DEFAULT_AGENT,
+          map: initialMap,
+          ability: "",
+          side: "",
+          search: ""
+        },
+        hoveredIds: new Set(),
+        selectedLandIds: null,
+        activeLineupId: null,
+        activeBulkIds: [],
+        bulkConfirmResolver: null,
+        selectedFile: null,
+        previewObjectUrl: null,
+        selectedTags: new Set(),
+        formCoords: { stand: null, bounces: [], land: null },
+        pinPlaceMode: "stand",
+        saving: false
+      };
+
+      const els = {
+        tabActiveBtn: document.getElementById("tabActiveBtn"),
+        tabArchivedBtn: document.getElementById("tabArchivedBtn"),
+        archivedTabCount: document.getElementById("archivedTabCount"),
+        activeView: document.getElementById("activeView"),
+        archivedView: document.getElementById("archivedView"),
+        archivedCountPill: document.getElementById("archivedCountPill"),
+        archivedFilterAgent: document.getElementById("archivedFilterAgent"),
+        archivedFilterMap: document.getElementById("archivedFilterMap"),
+        archivedFilterSearch: document.getElementById("archivedFilterSearch"),
+        enableAllArchivedBtn: document.getElementById("enableAllArchivedBtn"),
+        archivedGrid: document.getElementById("archivedGrid"),
+        archivedEmptyState: document.getElementById("archivedEmptyState"),
+        archivedEmptyMessage: document.getElementById("archivedEmptyMessage"),
+        backToActiveBtn: document.getElementById("backToActiveBtn"),
+        lineupCount: document.getElementById("lineupCount"),
+        storageInfo: document.getElementById("storageInfo"),
+        openConfigBtn: document.getElementById("openConfigBtn"),
+        folderStatusDot: document.getElementById("folderStatusDot"),
+        openAddBtn: document.getElementById("openAddBtn"),
+        autoLoadBanner: document.getElementById("autoLoadBanner"),
+        autoLoadText: document.getElementById("autoLoadText"),
+        autoLoadResumeBtn: document.getElementById("autoLoadResumeBtn"),
+        autoLoadChangeBtn: document.getElementById("autoLoadChangeBtn"),
+        autoLoadDismissBtn: document.getElementById("autoLoadDismissBtn"),
+        agentBar: document.getElementById("agentBar"),
+        filterMap: document.getElementById("filterMap"),
+        rankedPoolToggle: document.getElementById("rankedPoolToggle"),
+        rankedPoolInput: document.getElementById("rankedPoolInput"),
+        resetPoolBtn: document.getElementById("resetPoolBtn"),
+        poolPreview: document.getElementById("poolPreview"),
+        abilityFilterWrap: document.getElementById("abilityFilterWrap"),
+        filterAbilityGroup: document.getElementById("filterAbilityGroup"),
+        filterSideGroup: document.getElementById("filterSideGroup"),
+        filterSearch: document.getElementById("filterSearch"),
+        clearFiltersBtn: document.getElementById("clearFiltersBtn"),
+        workspace: document.getElementById("workspace"),
+        mapPanel: document.getElementById("mapPanel"),
+        mapPanelTitle: document.getElementById("mapPanelTitle"),
+        bulkCloseBtn: document.getElementById("bulkCloseBtn"),
+        mainMapStage: document.getElementById("mainMapStage"),
+        mainMapViewport: document.getElementById("mainMapViewport"),
+        mainMapImg: document.getElementById("mainMapImg"),
+        mainMapFallback: document.getElementById("mainMapFallback"),
+        mainMapLines: document.getElementById("mainMapLines"),
+        mainMapPins: document.getElementById("mainMapPins"),
+        mainMapTooltip: document.getElementById("mainMapTooltip"),
+        mainZoomIn: document.getElementById("mainZoomIn"),
+        mainZoomOut: document.getElementById("mainZoomOut"),
+        mainZoomReset: document.getElementById("mainZoomReset"),
+        mapHint: document.getElementById("mapHint"),
+        lineupGrid: document.getElementById("lineupGrid"),
+        emptyState: document.getElementById("emptyState"),
+        emptyMessage: document.getElementById("emptyMessage"),
+        emptyActionBtn: document.getElementById("emptyActionBtn"),
+
+        detailModal: document.getElementById("detailModal"),
+        detailMeta: document.getElementById("detailMeta"),
+        detailTitle: document.getElementById("detailTitle"),
+        detailVideo: document.getElementById("detailVideo"),
+        loopToggle: document.getElementById("loopToggle"),
+        speedGroup: document.getElementById("speedGroup"),
+        saveFileLineupBtn: document.getElementById("saveFileLineupBtn"),
+        archiveLineupBtn: document.getElementById("archiveLineupBtn"),
+        editLineupBtn: document.getElementById("editLineupBtn"),
+        deleteLineupBtn: document.getElementById("deleteLineupBtn"),
+        detailTags: document.getElementById("detailTags"),
+        detailNotesWrap: document.getElementById("detailNotesWrap"),
+        detailNotes: document.getElementById("detailNotes"),
+
+        bulkPickerModal: document.getElementById("bulkPickerModal"),
+        bulkPickerTitle: document.getElementById("bulkPickerTitle"),
+        bulkPickerList: document.getElementById("bulkPickerList"),
+
+        bulkConfirmModal: document.getElementById("bulkConfirmModal"),
+        bulkConfirmBackdrop: document.getElementById("bulkConfirmBackdrop"),
+        bulkConfirmTitle: document.getElementById("bulkConfirmTitle"),
+        bulkConfirmMessage: document.getElementById("bulkConfirmMessage"),
+        bulkConfirmDetails: document.getElementById("bulkConfirmDetails"),
+        bulkConfirmNoBtn: document.getElementById("bulkConfirmNoBtn"),
+        bulkConfirmYesBtn: document.getElementById("bulkConfirmYesBtn"),
+
+        configModal: document.getElementById("configModal"),
+        folderStatusBox: document.getElementById("folderStatusBox"),
+        resumeFolderBtn: document.getElementById("resumeFolderBtn"),
+        connectFolderBtn: document.getElementById("connectFolderBtn"),
+        syncFolderBtn: document.getElementById("syncFolderBtn"),
+        disconnectFolderBtn: document.getElementById("disconnectFolderBtn"),
+        loadFolderBtn: document.getElementById("loadFolderBtn"),
+        exportAllFilesBtn: document.getElementById("exportAllFilesBtn"),
+        loadFolderInput: document.getElementById("loadFolderInput"),
+        folderFeedback: document.getElementById("folderFeedback"),
+
+        formModal: document.getElementById("formModal"),
+        formModalTitle: document.getElementById("formModalTitle"),
+        lineupForm: document.getElementById("lineupForm"),
+        formError: document.getElementById("formError"),
+        formId: document.getElementById("formId"),
+        formExistingVideoId: document.getElementById("formExistingVideoId"),
+        formAgent: document.getElementById("formAgent"),
+        formAgentPicker: document.getElementById("formAgentPicker"),
+        formTitle: document.getElementById("formTitle"),
+        formMap: document.getElementById("formMap"),
+        formSide: document.getElementById("formSide"),
+        formAbilityQuick: document.getElementById("formAbilityQuick"),
+        formAbility: document.getElementById("formAbility"),
+        dropZone: document.getElementById("dropZone"),
+        dropZoneLabel: document.getElementById("dropZoneLabel"),
+        formVideoInput: document.getElementById("formVideoInput"),
+        formVideoPreview: document.getElementById("formVideoPreview"),
+        pinModeStandBtn: document.getElementById("pinModeStandBtn"),
+        pinModeBounceBtn: document.getElementById("pinModeBounceBtn"),
+        bounceBtnLabel: document.getElementById("bounceBtnLabel"),
+        pinModeLandBtn: document.getElementById("pinModeLandBtn"),
+        undoBounceBtn: document.getElementById("undoBounceBtn"),
+        clearPinsBtn: document.getElementById("clearPinsBtn"),
+        formMapStage: document.getElementById("formMapStage"),
+        formMapViewport: document.getElementById("formMapViewport"),
+        formMapImg: document.getElementById("formMapImg"),
+        formMapFallback: document.getElementById("formMapFallback"),
+        formMapLines: document.getElementById("formMapLines"),
+        formMapPins: document.getElementById("formMapPins"),
+        formZoomIn: document.getElementById("formZoomIn"),
+        formZoomOut: document.getElementById("formZoomOut"),
+        formZoomReset: document.getElementById("formZoomReset"),
+        tagPicker: document.getElementById("tagPicker"),
+        formCustomTags: document.getElementById("formCustomTags"),
+        formNotes: document.getElementById("formNotes"),
+        formSubmitBtn: document.getElementById("formSubmitBtn")
+      };
+
+      // ---- Rectangular Stage + Crisp 1:1 Inner Map Pan/Zoom Controller ----
+      function createPanZoom(stageEl, viewportEl, { zoomInBtn, zoomOutBtn, resetBtn, onClickPoint } = {}) {
+        const pz = {
+          scale: 1,
+          tx: 0,
+          ty: 0,
+          initialized: false,
+          minScale: 0.9,
+          maxScale: 4.5,
+          dragging: false,
+          moved: false,
+          pointerId: null,
+          startX: 0,
+          startY: 0,
+          startTx: 0,
+          startTy: 0
+        };
+
+        function getBaseSize() {
+          const w = stageEl.clientWidth;
+          const h = stageEl.clientHeight;
+          // Fit map cleanly inside the rectangular stage height (keeps 1:1 square accuracy)
+          return Math.max(1, Math.min(w, h));
+        }
+
+        function centerAtScale(scale) {
+          const w = stageEl.clientWidth;
+          const h = stageEl.clientHeight;
+          if (!w || !h) return;
+          const size = getBaseSize() * scale;
+          pz.scale = scale;
+          pz.tx = (w - size) / 2;
+          pz.ty = (h - size) / 2;
+          pz.initialized = true;
+        }
+
+        function clampPan() {
+          const w = stageEl.clientWidth;
+          const h = stageEl.clientHeight;
+          if (!w || !h) return;
+          const size = getBaseSize() * pz.scale;
+          // Keep at least 30% of the map inside the rectangular viewport at all times
+          const minX = -size * 0.7;
+          const maxX = w - size * 0.3;
+          const minY = -size * 0.7;
+          const maxY = h - size * 0.3;
+          pz.tx = Math.max(minX, Math.min(maxX, pz.tx));
+          pz.ty = Math.max(minY, Math.min(maxY, pz.ty));
+        }
+
+        function applyTransform() {
+          const w = stageEl.clientWidth;
+          const h = stageEl.clientHeight;
+          if (!w || !h) return;
+          if (!pz.initialized) centerAtScale(pz.scale);
+          clampPan();
+          const size = getBaseSize() * pz.scale;
+          viewportEl.style.width = `${size}px`;
+          viewportEl.style.height = `${size}px`;
+          viewportEl.style.left = `${pz.tx}px`;
+          viewportEl.style.top = `${pz.ty}px`;
+        }
+
+        function zoomAt(factor, clientX, clientY) {
+          const rect = stageEl.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          if (!pz.initialized) centerAtScale(pz.scale);
+          const cx = clientX !== undefined ? clientX - rect.left : rect.width / 2;
+          const cy = clientY !== undefined ? clientY - rect.top : rect.height / 2;
+          const prevScale = pz.scale;
+          const nextScale = Math.max(pz.minScale, Math.min(pz.maxScale, +(prevScale * factor).toFixed(3)));
+          if (nextScale === prevScale) return;
+
+          const worldX = (cx - pz.tx) / prevScale;
+          const worldY = (cy - pz.ty) / prevScale;
+          pz.scale = nextScale;
+          pz.tx = cx - worldX * nextScale;
+          pz.ty = cy - worldY * nextScale;
+          applyTransform();
+        }
+
+        function reset() {
+          pz.initialized = false;
+          // Start slightly filled (1.12x) or crisp 1.0x centered inside the wide rectangle
+          centerAtScale(1);
+          applyTransform();
+        }
+
+        if (typeof ResizeObserver !== "undefined") {
+          const ro = new ResizeObserver(() => {
+            if (!pz.initialized) centerAtScale(pz.scale);
+            applyTransform();
+          });
+          ro.observe(stageEl);
+        }
+
+        stageEl.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0) return;
+          if (e.target.closest(".map-zoom-controls")) return;
+          if (e.target.closest(".map-pin")) return;
+          if (!pz.initialized) centerAtScale(pz.scale);
+          pz.dragging = true;
+          pz.moved = false;
+          pz.pointerId = e.pointerId;
+          pz.startX = e.clientX;
+          pz.startY = e.clientY;
+          pz.startTx = pz.tx;
+          pz.startTy = pz.ty;
+          stageEl.setPointerCapture(e.pointerId);
+          stageEl.classList.add("dragging");
+        });
+
+        stageEl.addEventListener("pointermove", (e) => {
+          if (!pz.dragging || e.pointerId !== pz.pointerId) return;
+          const dx = e.clientX - pz.startX;
+          const dy = e.clientY - pz.startY;
+          if (Math.hypot(dx, dy) > 4) pz.moved = true;
+          pz.tx = pz.startTx + dx;
+          pz.ty = pz.startTy + dy;
+          applyTransform();
+        });
+
+        function endDrag(e) {
+          if (!pz.dragging || e.pointerId !== pz.pointerId) return;
+          const wasMoved = pz.moved;
+          pz.dragging = false;
+          pz.pointerId = null;
+          stageEl.classList.remove("dragging");
+          try { stageEl.releasePointerCapture(e.pointerId); } catch (_) {}
+
+          if (!wasMoved && onClickPoint) {
+            const rect = viewportEl.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              const rx = ((e.clientX - rect.left) / rect.width) * 100;
+              const ry = ((e.clientY - rect.top) / rect.height) * 100;
+              // Only drop pins inside the actual map bounds
+              if (rx >= 0 && rx <= 100 && ry >= 0 && ry <= 100) {
+                onClickPoint(Math.round(rx * 10) / 10, Math.round(ry * 10) / 10);
+              }
+            }
+          }
+        }
+
+        stageEl.addEventListener("pointerup", endDrag);
+        stageEl.addEventListener("pointercancel", endDrag);
+
+        stageEl.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+          zoomAt(factor, e.clientX, e.clientY);
+        }, { passive: false });
+
+        if (zoomInBtn) zoomInBtn.addEventListener("click", (e) => { e.stopPropagation(); zoomAt(1.3); });
+        if (zoomOutBtn) zoomOutBtn.addEventListener("click", (e) => { e.stopPropagation(); zoomAt(1 / 1.3); });
+        if (resetBtn) resetBtn.addEventListener("click", (e) => { e.stopPropagation(); reset(); });
+
+        return { reset, zoomAt, applyTransform };
+      }
+
+      const mainPanZoom = createPanZoom(els.mainMapStage, els.mainMapViewport, {
+        zoomInBtn: els.mainZoomIn,
+        zoomOutBtn: els.mainZoomOut,
+        resetBtn: els.mainZoomReset,
+        onClickPoint: () => {
+          if (state.selectedLandIds) {
+            state.selectedLandIds = null;
+            render();
+          }
+        }
+      });
+
+      const formPanZoom = createPanZoom(els.formMapStage, els.formMapViewport, {
+        zoomInBtn: els.formZoomIn,
+        zoomOutBtn: els.formZoomOut,
+        resetBtn: els.formZoomReset,
+        onClickPoint: (x, y) => {
+          if (state.pinPlaceMode === "stand") {
+            state.formCoords.stand = { x, y };
+            if (!state.formCoords.land) setPinPlaceMode("land");
+          } else if (state.pinPlaceMode === "bounce") {
+            state.formCoords.bounces.push({ x, y });
+          } else {
+            state.formCoords.land = { x, y };
+          }
+          renderFormMap();
+        }
+      });
+
+      function applyMapImage(imgEl, fallbackEl, mapName) {
+        const url = MAP_IMAGES[mapName] || "";
+        if (!url) {
+          imgEl.classList.add("hidden");
+          imgEl.removeAttribute("src");
+          imgEl.dataset.mapSrc = "";
+          fallbackEl.classList.remove("hidden");
+          return;
+        }
+        fallbackEl.classList.add("hidden");
+        imgEl.classList.remove("hidden");
+        if (imgEl.dataset.mapSrc !== url) {
+          imgEl.dataset.mapSrc = url;
+          imgEl.onerror = () => {
+            imgEl.classList.add("hidden");
+            fallbackEl.classList.remove("hidden");
+          };
+          imgEl.onload = () => {
+            imgEl.classList.remove("hidden");
+            fallbackEl.classList.add("hidden");
+          };
+          imgEl.src = url;
+        }
+      }
+
+      function createAbilityIconEl(agentId, abilityName, small = false) {
+        const clean = (abilityName || "").trim();
+        const key = `${agentId}:${clean}`.toLowerCase();
+        const src = ABILITY_IMAGES[key] || FALLBACK_ABILITY;
+        const is2x = /2x/i.test(clean);
+
+        const wrap = document.createElement("span");
+        wrap.className = "ability-icon-wrap";
+        const img = document.createElement("img");
+        img.className = "ability-icon" + (small ? " ability-icon-sm" : "");
+        img.alt = clean;
+        img.src = src;
+        img.onerror = () => {
+          if (img.src !== FALLBACK_ABILITY) img.src = FALLBACK_ABILITY;
+        };
+        wrap.appendChild(img);
+        if (is2x) {
+          const b = document.createElement("span");
+          b.className = "ability-badge-2x";
+          b.textContent = "2×";
+          wrap.appendChild(b);
+        }
+        return wrap;
+      }
+
+      function createAgentImg(agentId, className = "agent-avatar") {
+        const agent = AGENT_BY_ID[agentId] || AGENT_BY_ID.Miks;
+        const img = document.createElement("img");
+        img.className = className;
+        img.alt = agent.name;
+        img.src = agent.image;
+        img.onerror = () => {
+          if (img.src !== FALLBACK_AGENT) img.src = FALLBACK_AGENT;
+        };
+        return img;
+      }
+
+      // ---- IndexedDB Helpers ----
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              reject(new Error("IndexedDB open timed out (another tab may be holding an older DB version)."));
+            }
+          }, 1500);
+
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_LINEUPS)) {
+              db.createObjectStore(STORE_LINEUPS, { keyPath: "id" });
+            }
+            if (!db.objectStoreNames.contains(STORE_VIDEOS)) {
+              db.createObjectStore(STORE_VIDEOS, { keyPath: "id" });
+            }
+            if (!db.objectStoreNames.contains(STORE_SETTINGS)) {
+              db.createObjectStore(STORE_SETTINGS, { keyPath: "key" });
+            }
+          };
+          req.onblocked = () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              reject(new Error("IndexedDB upgrade blocked by another open tab."));
+            }
+          };
+          req.onsuccess = () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              const db = req.result;
+              db.onversionchange = () => db.close();
+              resolve(db);
+            }
+          };
+          req.onerror = () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              reject(req.error || new Error("IndexedDB could not be opened."));
+            }
+          };
+        });
+      }
+
+      function dbGetAll(storeName) {
+        return new Promise((resolve, reject) => {
+          const tx = state.db.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbGet(storeName, id) {
+        return new Promise((resolve, reject) => {
+          const tx = state.db.transaction(storeName, "readonly");
+          const req = tx.objectStore(storeName).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbPut(storeName, value) {
+        return new Promise((resolve, reject) => {
+          const tx = state.db.transaction(storeName, "readwrite");
+          tx.objectStore(storeName).put(value);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function dbDelete(storeName, id) {
+        return new Promise((resolve, reject) => {
+          const tx = state.db.transaction(storeName, "readwrite");
+          tx.objectStore(storeName).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function makeId() {
+        if (window.crypto && crypto.randomUUID) {
+          return crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+        }
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      }
+
+      async function getVideoObjectUrl(videoId) {
+        if (!videoId) return "";
+        if (state.videoUrls.has(videoId)) return state.videoUrls.get(videoId);
+        const rec = await dbGet(STORE_VIDEOS, videoId);
+        if (!rec || !rec.buffer) return "";
+        const blob = new Blob([rec.buffer], { type: rec.type || "video/mp4" });
+        const url = URL.createObjectURL(blob);
+        state.videoUrls.set(videoId, url);
+        return url;
+      }
+
+      function revokeVideoUrl(videoId) {
+        const url = state.videoUrls.get(videoId);
+        if (url) {
+          URL.revokeObjectURL(url);
+          state.videoUrls.delete(videoId);
+        }
+      }
+
+      function normalizeCoords(coords) {
+        const stand = coords?.stand ? { x: coords.stand.x, y: coords.stand.y } : null;
+        const land = coords?.land ? { x: coords.land.x, y: coords.land.y } : null;
+        const bounces = Array.isArray(coords?.bounces)
+          ? coords.bounces
+              .filter((b) => b && typeof b.x === "number" && typeof b.y === "number")
+              .map((b) => ({ x: b.x, y: b.y }))
+          : [];
+        return { stand, bounces, land };
+      }
+
+      // ---- 1-by-1 Lineup File Folder Storage (./lineups/) ----
+      function slugify(str) {
+        return (str || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 42) || "lineup";
+      }
+
+      function getLineupFileBase(record) {
+        return `${slugify(record.map)}-${slugify(record.agent)}-${slugify(record.title)}-${record.id}`;
+      }
+
+      function getVideoExt(videoRec) {
+        const name = (videoRec?.name || "").toLowerCase();
+        if (name.endsWith(".webm") || videoRec?.type === "video/webm") return ".webm";
+        return ".mp4";
+      }
+
+      function buildLineupJsonExport(record, videoFileName) {
+        return JSON.stringify({
+          id: record.id,
+          title: record.title,
+          map: record.map,
+          agent: record.agent,
+          ability: record.ability || "",
+          side: record.side,
+          tags: record.tags || [],
+          notes: record.notes || "",
+          coords: normalizeCoords(record.coords),
+          bulkGroupId: record.bulkGroupId || null,
+          noClump: Boolean(record.noClump),
+          archived: Boolean(record.archived),
+          videoFile: videoFileName,
+          videoSize: record.videoSize || 0,
+          createdAt: record.createdAt,
+          updatedAt: record.updatedAt
+        }, null, 2) + "\n";
+      }
+
+      function updateFolderUI(feedbackMsg = "") {
+        const hasNative = typeof window.showDirectoryPicker === "function" && window.isSecureContext;
+        const connected = state.serverMode || Boolean(state.dirHandle);
+        const pendingSaved = !connected && Boolean(state.savedDirHandle);
+
+        els.folderStatusDot.classList.toggle("connected", connected);
+        els.folderStatusDot.classList.toggle("pending", pendingSaved);
+
+        els.resumeFolderBtn.classList.toggle("hidden", !pendingSaved);
+        els.syncFolderBtn.classList.toggle("hidden", state.serverMode || !state.dirHandle);
+        els.disconnectFolderBtn.classList.toggle("hidden", state.serverMode || (!state.dirHandle && !pendingSaved));
+        els.connectFolderBtn.textContent = (state.dirHandle || pendingSaved) ? "Change Folder" : "Choose Folder";
+        els.connectFolderBtn.className = pendingSaved ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm";
+
+        if (pendingSaved) {
+          els.autoLoadText.textContent = `Saved folder "${state.savedDirHandle.name}" is ready — click to auto-load your 1-by-1 lineup files.`;
+          els.autoLoadResumeBtn.textContent = `Load "${state.savedDirHandle.name}"`;
+          els.autoLoadBanner.classList.remove("hidden");
+        } else {
+          els.autoLoadBanner.classList.add("hidden");
+        }
+
+        if (state.serverMode) {
+          els.folderStatusBox.innerHTML =
+            `<strong>Auto-connected to ./lineups/ (local server)</strong><br/>Reading and writing 1-by-1 files (<code>.json</code> + video) directly inside <code>./lineups/</code> automatically.`;
+        } else if (state.dirHandle) {
+          els.folderStatusBox.innerHTML =
+            `<strong>Connected folder:</strong> ${state.dirHandle.name}<br/>Auto-loads on startup and saves every lineup 1-by-1 (<code>.json</code> + video) inside this folder.`;
+        } else if (pendingSaved) {
+          els.folderStatusBox.innerHTML =
+            `<strong>Saved folder:</strong> ${state.savedDirHandle.name}<br/>Click <strong>Load Saved Folder</strong> to grant permission and auto-load your 1-by-1 files, or click <strong>Change Folder</strong> to pick another location.`;
+        } else if (hasNative) {
+          els.folderStatusBox.innerHTML =
+            `<strong>No folder selected yet.</strong><br/>Click <strong>Choose Folder</strong> to select <code>lineups/</code> (or any folder you prefer). Once chosen, it auto-loads when you open the browser.`;
+        } else {
+          els.folderStatusBox.innerHTML =
+            `<strong>Direct file mode (file:// or Firefox):</strong> Browser security blocks silent folder writing on <code>file://</code>. Your lineups auto-load from browser storage, and you can use <strong>Load Folder Files</strong> / <strong>Download All 1-by-1</strong> (or open via <code>localhost</code> for live auto-sync).`;
+        }
+
+        if (feedbackMsg) {
+          els.folderFeedback.textContent = feedbackMsg;
+          els.folderFeedback.classList.remove("hidden");
+        } else {
+          els.folderFeedback.classList.add("hidden");
+        }
+      }
+
+      async function resumeSavedFolder() {
+        if (!state.savedDirHandle) return;
+        const ok = await verifyDirPermission(state.savedDirHandle, true);
+        if (!ok) {
+          updateFolderUI("Permission was not granted for the saved folder.");
+          return;
+        }
+        state.dirHandle = state.savedDirHandle;
+        await syncWithConnectedFolder();
+      }
+
+      async function verifyDirPermission(handle, write = true) {
+        if (!handle) return false;
+        const opts = { mode: write ? "readwrite" : "read" };
+        if ((await handle.queryPermission(opts)) === "granted") return true;
+        return (await handle.requestPermission(opts)) === "granted";
+      }
+
+      async function writeLineupToConnectedFolder(record, videoRec = null, oldJsonName = null, oldVideoName = null) {
+        if (!state.dirHandle) return;
+        try {
+          const base = getLineupFileBase(record);
+          const vid = videoRec || (record.videoId ? await dbGet(STORE_VIDEOS, record.videoId) : null);
+          const ext = getVideoExt(vid);
+          const jsonName = `${base}.json`;
+          const videoName = `${base}${ext}`;
+
+          // Write JSON metadata file
+          const jsonHandle = await state.dirHandle.getFileHandle(jsonName, { create: true });
+          const jsonWriter = await jsonHandle.createWritable();
+          await jsonWriter.write(buildLineupJsonExport(record, videoName));
+          await jsonWriter.close();
+
+          // Write video file if provided or if filename changed
+          if (vid && vid.buffer && (videoRec || oldVideoName !== videoName)) {
+            const vidHandle = await state.dirHandle.getFileHandle(videoName, { create: true });
+            const vidWriter = await vidHandle.createWritable();
+            await vidWriter.write(vid.buffer);
+            await vidWriter.close();
+          }
+
+          // Clean up old filenames if title/map/agent changed
+          if (oldJsonName && oldJsonName !== jsonName) {
+            try { await state.dirHandle.removeEntry(oldJsonName); } catch (_) {}
+          }
+          if (oldVideoName && oldVideoName !== videoName) {
+            try { await state.dirHandle.removeEntry(oldVideoName); } catch (_) {}
+          }
+
+          record.fileJsonName = jsonName;
+          record.fileVideoName = videoName;
+          await dbPut(STORE_LINEUPS, record);
+        } catch (err) {
+          console.warn("Folder write failed:", err);
+        }
+      }
+
+      async function deleteLineupFromConnectedFolder(item) {
+        if (!state.dirHandle || !item) return;
+        const base = getLineupFileBase(item);
+        const candidates = new Set([
+          item.fileJsonName,
+          item.fileVideoName,
+          `${base}.json`,
+          `${base}.mp4`,
+          `${base}.webm`
+        ].filter(Boolean));
+        for (const name of candidates) {
+          try { await state.dirHandle.removeEntry(name); } catch (_) {}
+        }
+      }
+
+      async function syncWithConnectedFolder() {
+        if (!state.dirHandle) return;
+        const ok = await verifyDirPermission(state.dirHandle, true);
+        if (!ok) {
+          updateFolderUI("Permission denied for the selected folder.");
+          return;
+        }
+
+        const filesByName = new Map();
+        for await (const [name, handle] of state.dirHandle.entries()) {
+          if (handle.kind === "file") {
+            filesByName.set(name, handle);
+          }
+        }
+
+        let imported = 0;
+        const diskIds = new Set();
+
+        for (const [name, handle] of filesByName.entries()) {
+          if (!name.toLowerCase().endsWith(".json")) continue;
+          try {
+            const file = await handle.getFile();
+            const parsed = JSON.parse(await file.text());
+            if (!parsed || !parsed.id || !parsed.title || !parsed.map) continue;
+            diskIds.add(parsed.id);
+
+            const existing = state.lineups.find((l) => l.id === parsed.id);
+            let videoId = existing?.videoId || "";
+            let videoSize = parsed.videoSize || existing?.videoSize || 0;
+
+            const vName = parsed.videoFile;
+            if (vName && filesByName.has(vName) && !existing) {
+              const vFile = await filesByName.get(vName).getFile();
+              const buf = await vFile.arrayBuffer();
+              videoId = makeId();
+              videoSize = vFile.size;
+              await dbPut(STORE_VIDEOS, {
+                id: videoId,
+                name: vName,
+                type: vFile.type || (vName.endsWith(".webm") ? "video/webm" : "video/mp4"),
+                size: vFile.size,
+                buffer: buf
+              });
+            }
+
+            if (videoId && (!existing || (parsed.updatedAt || "") > (existing.updatedAt || ""))) {
+              const rec = {
+                id: parsed.id,
+                title: parsed.title,
+                map: parsed.map,
+                agent: parsed.agent === "Mix" ? "Miks" : (parsed.agent || DEFAULT_AGENT),
+                ability: parsed.ability || "",
+                side: parsed.side || "Attack",
+                tags: Array.isArray(parsed.tags) ? parsed.tags : [],
+                notes: parsed.notes || "",
+                videoId,
+                videoSize,
+                coords: normalizeCoords(parsed.coords),
+                bulkGroupId: parsed.bulkGroupId || null,
+                noClump: Boolean(parsed.noClump),
+                archived: Boolean(parsed.archived),
+                fileJsonName: name,
+                fileVideoName: vName || existing?.fileVideoName || null,
+                createdAt: parsed.createdAt || new Date().toISOString(),
+                updatedAt: parsed.updatedAt || new Date().toISOString()
+              };
+              await dbPut(STORE_LINEUPS, rec);
+              imported++;
+            }
+          } catch (_) {}
+        }
+
+        // Write any local IndexedDB lineups that aren't yet in the folder
+        let written = 0;
+        const freshList = await dbGetAll(STORE_LINEUPS);
+        for (const item of freshList) {
+          if (!diskIds.has(item.id)) {
+            const vid = item.videoId ? await dbGet(STORE_VIDEOS, item.videoId) : null;
+            await writeLineupToConnectedFolder(item, vid);
+            written++;
+          }
+        }
+
+        await loadLineups();
+        updateFolderUI(`Synced with "${state.dirHandle.name}": loaded ${imported} file(s), wrote ${written} 1-by-1 lineup(s).`);
+      }
+
+      async function connectLineupsFolder() {
+        if (typeof window.showDirectoryPicker !== "function" || !window.isSecureContext) {
+          updateFolderUI("Live folder auto-write requires Chrome/Edge/Brave on http://localhost (run: python3 -m http.server 8000). Use 'Load Folder Files' or 'Download All 1-by-1' on file://.");
+          return;
+        }
+        try {
+          const handle = await window.showDirectoryPicker({ id: "valolineup_dir", mode: "readwrite" });
+          state.dirHandle = handle;
+          state.savedDirHandle = handle;
+          await dbPut(STORE_SETTINGS, { key: "dirHandle", value: handle });
+          await syncWithConnectedFolder();
+        } catch (err) {
+          if (err?.name !== "AbortError") {
+            updateFolderUI(`Could not open folder: ${err.message}`);
+          }
+        }
+      }
+
+      async function importFromFileList(fileList) {
+        const files = Array.from(fileList || []);
+        const byName = new Map();
+        for (const f of files) byName.set(f.name, f);
+
+        let imported = 0;
+        for (const f of files) {
+          if (!f.name.toLowerCase().endsWith(".json")) continue;
+          try {
+            const parsed = JSON.parse(await f.text());
+            if (!parsed || !parsed.id || !parsed.title || !parsed.map) continue;
+            const vFile = parsed.videoFile ? byName.get(parsed.videoFile) : null;
+            const existing = state.lineups.find((l) => l.id === parsed.id);
+
+            let videoId = existing?.videoId || "";
+            let videoSize = parsed.videoSize || existing?.videoSize || 0;
+
+            if (vFile) {
+              const buf = await vFile.arrayBuffer();
+              if (!videoId) videoId = makeId();
+              videoSize = vFile.size;
+              await dbPut(STORE_VIDEOS, {
+                id: videoId,
+                name: vFile.name,
+                type: vFile.type || (vFile.name.endsWith(".webm") ? "video/webm" : "video/mp4"),
+                size: vFile.size,
+                buffer: buf
+              });
+            }
+
+            if (!videoId) continue;
+
+            const rec = {
+              id: parsed.id,
+              title: parsed.title,
+              map: parsed.map,
+              agent: parsed.agent === "Mix" ? "Miks" : (parsed.agent || DEFAULT_AGENT),
+              ability: parsed.ability || "",
+              side: parsed.side || "Attack",
+              tags: Array.isArray(parsed.tags) ? parsed.tags : [],
+              notes: parsed.notes || "",
+              videoId,
+              videoSize,
+              coords: normalizeCoords(parsed.coords),
+              bulkGroupId: parsed.bulkGroupId || null,
+              noClump: Boolean(parsed.noClump),
+              archived: Boolean(parsed.archived),
+              fileJsonName: f.name,
+              fileVideoName: parsed.videoFile || null,
+              createdAt: parsed.createdAt || new Date().toISOString(),
+              updatedAt: parsed.updatedAt || new Date().toISOString()
+            };
+            await dbPut(STORE_LINEUPS, rec);
+            imported++;
+          } catch (_) {}
+        }
+
+        await loadLineups();
+        updateFolderUI(
+          imported > 0
+            ? `Loaded ${imported} lineup file(s) from folder!`
+            : "No valid 1-by-1 lineup .json + video file pairs found in that folder."
+        );
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      async function downloadLineupOneByOne(record) {
+        const vid = record.videoId ? await dbGet(STORE_VIDEOS, record.videoId) : null;
+        const base = getLineupFileBase(record);
+        const ext = getVideoExt(vid);
+        const jsonName = `${base}.json`;
+        const videoName = `${base}${ext}`;
+
+        const jsonBlob = new Blob([buildLineupJsonExport(record, videoName)], { type: "application/json" });
+        triggerDownload(jsonBlob, jsonName);
+
+        if (vid && vid.buffer) {
+          await new Promise((r) => setTimeout(r, 220));
+          const vidBlob = new Blob([vid.buffer], { type: vid.type || "video/mp4" });
+          triggerDownload(vidBlob, videoName);
+        }
+      }
+
+      async function getVideoUrlForLineup(item) {
+        if (!item) return "";
+        if (state.serverMode && item.videoFile) {
+          return `${SERVER_BASE}/media/lineup/${encodeURIComponent(item.videoFile)}`;
+        }
+        if (item.videoId && state.db) {
+          const objUrl = await getVideoObjectUrl(item.videoId);
+          if (objUrl) return objUrl;
+        }
+        if (item.videoFile) {
+          return `./lineups/${encodeURIComponent(item.videoFile)}`;
+        }
+        return "";
+      }
+
+      async function probeLocalServer() {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 500);
+        try {
+          const res = await fetch(`${SERVER_BASE}/api/lineups`, { signal: ctrl.signal });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data)) {
+              state.serverMode = true;
+              return data;
+            }
+          }
+        } catch (_) {
+          // No server running — load directly from ./lineups/index.js + IndexedDB
+        } finally {
+          clearTimeout(timer);
+        }
+        state.serverMode = false;
+        return null;
+      }
+
+      function getHiddenManifestIds() {
+        try {
+          return new Set(JSON.parse(localStorage.getItem("valolineup_hidden_ids_v1") || "[]"));
+        } catch (_) {
+          return new Set();
+        }
+      }
+
+      function hideManifestId(id) {
+        const set = getHiddenManifestIds();
+        set.add(id);
+        try {
+          localStorage.setItem("valolineup_hidden_ids_v1", JSON.stringify([...set]));
+        } catch (_) {}
+      }
+
+      function loadLocalEditsMap() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(LOCAL_EDITS_KEY) || "{}");
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveLocalEdit(record) {
+        const edits = loadLocalEditsMap();
+        edits[record.id] = {
+          id: record.id,
+          title: record.title,
+          map: record.map,
+          agent: record.agent,
+          ability: record.ability,
+          side: record.side,
+          tags: record.tags,
+          notes: record.notes,
+          coords: normalizeCoords(record.coords),
+          noClump: Boolean(record.noClump),
+          archived: Boolean(record.archived),
+          videoFile: record.videoFile || "",
+          videoId: record.videoId || "",
+          videoSize: record.videoSize || 0,
+          createdAt: record.createdAt,
+          updatedAt: record.updatedAt
+        };
+        try {
+          localStorage.setItem(LOCAL_EDITS_KEY, JSON.stringify(edits));
+        } catch (_) {}
+      }
+
+      function removeLocalEdit(id) {
+        const edits = loadLocalEditsMap();
+        if (id in edits) {
+          delete edits[id];
+          try {
+            localStorage.setItem(LOCAL_EDITS_KEY, JSON.stringify(edits));
+          } catch (_) {}
+        }
+      }
+
+      async function persistLineupMeta(item, isNew = false) {
+        if (state.serverMode) {
+          const url = isNew
+            ? `${SERVER_BASE}/api/lineups`
+            : `${SERVER_BASE}/api/lineups/${encodeURIComponent(item.id)}`;
+          const res = await fetch(url, {
+            method: isNew ? "POST" : "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item)
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.error || "Failed to save lineup to ./lineups/");
+          }
+          return await res.json();
+        }
+        saveLocalEdit(item);
+        if (state.db) {
+          try { await dbPut(STORE_LINEUPS, item); } catch (_) {}
+        }
+        await writeLineupToConnectedFolder(item);
+        return item;
+      }
+
+      async function loadLineups() {
+        let list = [];
+        if (state.serverMode) {
+          const res = await fetch(`${SERVER_BASE}/api/lineups`);
+          if (res.ok) list = await res.json();
+        } else {
+          const hiddenIds = getHiddenManifestIds();
+          const byId = new Map();
+          const manifestList = Array.isArray(window.VALO_LOCAL_LINEUPS) ? window.VALO_LOCAL_LINEUPS : [];
+          for (const m of manifestList) {
+            if (m && m.id && !hiddenIds.has(m.id)) {
+              byId.set(m.id, { ...m, _fromDiskManifest: true });
+            }
+          }
+          if (state.db) {
+            try {
+              const idbList = await dbGetAll(STORE_LINEUPS);
+              for (const item of idbList) {
+                if (!item || !item.id || hiddenIds.has(item.id)) continue;
+                const prev = byId.get(item.id);
+                byId.set(item.id, prev ? { ...prev, ...item, videoFile: item.videoFile || prev.videoFile } : item);
+              }
+            } catch (_) {}
+          }
+          const localEdits = loadLocalEditsMap();
+          for (const [id, edited] of Object.entries(localEdits)) {
+            if (!edited || hiddenIds.has(id)) continue;
+            const prev = byId.get(id);
+            if (prev) {
+              byId.set(id, { ...prev, ...edited, videoFile: edited.videoFile || prev.videoFile, videoId: edited.videoId || prev.videoId });
+            } else if (edited.videoFile || edited.videoId) {
+              byId.set(id, edited);
+            }
+          }
+          list = [...byId.values()];
+        }
+        for (const item of list) {
+          if (item.agent === "Mix") item.agent = "Miks";
+          item.coords = normalizeCoords(item.coords);
+          item.archived = Boolean(item.archived);
+        }
+        list.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        state.lineups = list;
+        updateStorageBadge();
+        renderFilterMapOptions();
+        renderAbilityFilter();
+        render();
+      }
+
+      function updateStorageBadge() {
+        const totalBytes = state.lineups.reduce((sum, l) => sum + (l.videoSize || 0), 0);
+        if (totalBytes > 0) {
+          els.storageInfo.textContent = `${(totalBytes / (1024 * 1024)).toFixed(1)} MB saved`;
+          els.storageInfo.classList.remove("hidden");
+        } else {
+          els.storageInfo.classList.add("hidden");
+        }
+      }
+
+      // ---- Agent & Ability UI ----
+      function buildAgentBar() {
+        els.agentBar.innerHTML = "";
+        for (const agent of VALO_DATA.agents) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "agent-btn" + (state.filters.agent === agent.id ? " active" : "");
+          btn.dataset.agent = agent.id;
+          btn.appendChild(createAgentImg(agent.id, "agent-avatar"));
+          const label = document.createElement("span");
+          label.textContent = agent.name;
+          btn.appendChild(label);
+          btn.addEventListener("click", () => selectFilterAgent(agent.id));
+          els.agentBar.appendChild(btn);
+        }
+      }
+
+      function selectFilterAgent(agentId) {
+        state.filters.agent = agentId;
+        state.filters.ability = "";
+        state.selectedLandIds = null;
+        for (const btn of els.agentBar.querySelectorAll(".agent-btn")) {
+          btn.classList.toggle("active", btn.dataset.agent === agentId);
+        }
+        renderFilterMapOptions();
+        renderAbilityFilter();
+        render();
+      }
+
+      function getAbilitiesForAgent(agentId) {
+        const preset = AGENT_BY_ID[agentId]?.abilities || [];
+        const seen = new Set();
+        const result = [];
+        const add = (ab) => {
+          const clean = (ab || "").trim();
+          if (clean && !seen.has(clean.toLowerCase())) {
+            seen.add(clean.toLowerCase());
+            result.push(clean);
+          }
+        };
+        for (const ab of preset) add(ab);
+        for (const item of state.lineups) {
+          if (item.agent === agentId) add(item.ability);
+        }
+        return result;
+      }
+
+      function renderAbilityFilter() {
+        const abilities = getAbilitiesForAgent(state.filters.agent);
+
+        if (abilities.length <= 1) {
+          state.filters.ability = "";
+          els.abilityFilterWrap.classList.add("hidden");
+          els.filterAbilityGroup.innerHTML = "";
+          return;
+        }
+
+        els.abilityFilterWrap.classList.remove("hidden");
+        els.filterAbilityGroup.innerHTML = "";
+
+        const options = [{ label: "All", value: "" }, ...abilities.map((a) => ({ label: a, value: a }))];
+        if (state.filters.ability && !abilities.some((a) => a.toLowerCase() === state.filters.ability.toLowerCase())) {
+          state.filters.ability = "";
+        }
+
+        for (const opt of options) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "seg-btn" + (state.filters.ability.toLowerCase() === opt.value.toLowerCase() ? " active" : "");
+          btn.dataset.value = opt.value;
+          if (opt.value) {
+            btn.appendChild(createAbilityIconEl(state.filters.agent, opt.value));
+          }
+          const span = document.createElement("span");
+          span.textContent = opt.label;
+          btn.appendChild(span);
+          btn.addEventListener("click", () => {
+            state.filters.ability = opt.value;
+            state.selectedLandIds = null;
+            setSegActive(els.filterAbilityGroup, opt.value);
+            render();
+          });
+          els.filterAbilityGroup.appendChild(btn);
+        }
+      }
+
+      function buildFormAgentPicker() {
+        els.formAgentPicker.innerHTML = "";
+        for (const agent of VALO_DATA.agents) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "form-agent-btn";
+          btn.dataset.agent = agent.id;
+          btn.appendChild(createAgentImg(agent.id));
+          const span = document.createElement("span");
+          span.textContent = agent.name;
+          btn.appendChild(span);
+          btn.addEventListener("click", () => setFormAgent(agent.id, true));
+          els.formAgentPicker.appendChild(btn);
+        }
+      }
+
+      function setFormAgent(agentId, autoFillAbility = false) {
+        const validId = AGENT_BY_ID[agentId] ? agentId : DEFAULT_AGENT;
+        els.formAgent.value = validId;
+        for (const btn of els.formAgentPicker.querySelectorAll(".form-agent-btn")) {
+          btn.classList.toggle("active", btn.dataset.agent === validId);
+        }
+
+        const presets = AGENT_BY_ID[validId].abilities;
+        els.formAbilityQuick.innerHTML = "";
+
+        if (presets.length > 0) {
+          els.formAbilityQuick.classList.remove("hidden");
+          for (const ab of presets) {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "tag-chip";
+            chip.dataset.ability = ab;
+            chip.appendChild(createAbilityIconEl(validId, ab, true));
+            const label = document.createElement("span");
+            label.textContent = ab;
+            chip.appendChild(label);
+            chip.addEventListener("click", () => {
+              els.formAbility.value = ab;
+              syncFormAbilityQuickUI();
+            });
+            els.formAbilityQuick.appendChild(chip);
+          }
+          if (autoFillAbility) {
+            els.formAbility.value = presets[0];
+          }
+        } else {
+          els.formAbilityQuick.classList.add("hidden");
+          if (autoFillAbility) {
+            els.formAbility.value = "";
+          }
+        }
+        syncFormAbilityQuickUI();
+      }
+
+      function syncFormAbilityQuickUI() {
+        const current = els.formAbility.value.trim().toLowerCase();
+        for (const chip of els.formAbilityQuick.querySelectorAll(".tag-chip")) {
+          chip.classList.toggle("selected", chip.dataset.ability.toLowerCase() === current);
+        }
+      }
+
+      function getVisibleMaps() {
+        return state.rankedOnly ? state.rankedPool : VALO_DATA.maps;
+      }
+
+      function parseMapPoolText(text) {
+        const lower = (text || "").toLowerCase();
+        const matches = [];
+        for (const mapName of VALO_DATA.maps) {
+          const rx = new RegExp(`\\b${mapName.toLowerCase()}\\b`, "i");
+          const m = rx.exec(lower);
+          if (m) matches.push({ map: mapName, index: m.index });
+        }
+        matches.sort((a, b) => a.index - b.index);
+        return matches.map((m) => m.map);
+      }
+
+      function saveRankedPool(pool) {
+        state.rankedPool = [...pool];
+        try {
+          localStorage.setItem(RANKED_POOL_KEY, JSON.stringify(state.rankedPool));
+        } catch (_) {}
+      }
+
+      function renderPoolPreview(mapsList, isEmptyInput = false) {
+        els.poolPreview.innerHTML = "";
+        if (isEmptyInput || mapsList.length === 0) {
+          const msg = document.createElement("span");
+          msg.textContent = "Paste any Valorant map names above (only recognized maps will be included).";
+          els.poolPreview.appendChild(msg);
+          return;
+        }
+        const label = document.createElement("span");
+        label.textContent = `Active Ranked Pool (${mapsList.length}):`;
+        els.poolPreview.appendChild(label);
+        for (const m of mapsList) {
+          const chip = document.createElement("span");
+          chip.className = "tag";
+          chip.textContent = m;
+          els.poolPreview.appendChild(chip);
+        }
+      }
+
+      function renderFilterMapOptions() {
+        const visibleMaps = getVisibleMaps();
+        const countsByMap = new Map();
+        for (const l of state.lineups) {
+          if (!l.archived && l.agent === state.filters.agent) {
+            countsByMap.set(l.map, (countsByMap.get(l.map) || 0) + 1);
+          }
+        }
+
+        els.filterMap.innerHTML = "";
+        els.filterMap.appendChild(new Option(state.rankedOnly ? "All Ranked Maps" : "All Maps", ""));
+        for (const m of visibleMaps) {
+          const c = countsByMap.get(m) || 0;
+          els.filterMap.appendChild(new Option(c > 0 ? `${m} (${c})` : m, m));
+        }
+
+        if (state.filters.map && !visibleMaps.includes(state.filters.map)) {
+          state.filters.map = visibleMaps.includes(DEFAULT_MAP) ? DEFAULT_MAP : (visibleMaps[0] || "");
+          mainPanZoom.reset();
+        }
+        els.filterMap.value = state.filters.map;
+      }
+
+      function populateMaps() {
+        els.formMap.innerHTML = "";
+        els.archivedFilterAgent.innerHTML = "";
+        els.archivedFilterAgent.appendChild(new Option("All Agents", ""));
+        for (const a of VALO_DATA.agents) {
+          els.archivedFilterAgent.appendChild(new Option(a.name, a.id));
+        }
+        els.archivedFilterMap.innerHTML = "";
+        els.archivedFilterMap.appendChild(new Option("All Maps", ""));
+        for (const m of VALO_DATA.maps) {
+          els.formMap.appendChild(new Option(m, m));
+          els.archivedFilterMap.appendChild(new Option(m, m));
+        }
+        els.rankedPoolToggle.checked = state.rankedOnly;
+        els.rankedPoolInput.value = state.rankedPool.join(", ");
+        renderPoolPreview(state.rankedPool);
+        renderFilterMapOptions();
+      }
+
+      function buildTagPicker() {
+        els.tagPicker.innerHTML = "";
+        for (const tag of VALO_DATA.commonTags) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tag-chip";
+          btn.textContent = tag;
+          btn.dataset.tag = tag;
+          btn.addEventListener("click", () => {
+            if (state.selectedTags.has(tag)) {
+              state.selectedTags.delete(tag);
+              btn.classList.remove("selected");
+            } else {
+              state.selectedTags.add(tag);
+              btn.classList.add("selected");
+            }
+          });
+          els.tagPicker.appendChild(btn);
+        }
+      }
+
+      function syncTagPickerUI() {
+        for (const btn of els.tagPicker.querySelectorAll(".tag-chip")) {
+          btn.classList.toggle("selected", state.selectedTags.has(btn.dataset.tag));
+        }
+      }
+
+      function getFilteredLineups() {
+        const q = state.filters.search.trim().toLowerCase();
+        const abFilter = state.filters.ability.trim().toLowerCase();
+        return state.lineups.filter((item) => {
+          if (item.archived) return false;
+          if (item.agent !== state.filters.agent) return false;
+          if (state.rankedOnly && !state.rankedPool.includes(item.map)) return false;
+          if (state.filters.map && item.map !== state.filters.map) return false;
+          if (abFilter && (item.ability || "").trim().toLowerCase() !== abFilter) return false;
+          if (state.filters.side && item.side !== state.filters.side) return false;
+          if (q) {
+            const haystack = [
+              item.title, item.map, item.agent, item.ability,
+              item.side, item.notes, ...(item.tags || [])
+            ].join(" ").toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function createPill(text, extraClass = "") {
+        const span = document.createElement("span");
+        span.className = `pill ${extraClass}`.trim();
+        span.textContent = text;
+        return span;
+      }
+
+      function setSegActive(groupEl, value) {
+        for (const btn of groupEl.querySelectorAll(".seg-btn")) {
+          btn.classList.toggle("active", btn.dataset.value.toLowerCase() === value.toLowerCase());
+        }
+      }
+
+      function resetFilters() {
+        state.rankedOnly = true;
+        state.selectedLandIds = null;
+        els.rankedPoolToggle.checked = true;
+        const visible = getVisibleMaps();
+        const nextMap = visible.includes(DEFAULT_MAP) ? DEFAULT_MAP : (visible[0] || "");
+        state.filters = {
+          agent: DEFAULT_AGENT,
+          map: nextMap,
+          ability: "",
+          side: "",
+          search: ""
+        };
+        renderFilterMapOptions();
+        els.filterSearch.value = "";
+        setSegActive(els.filterSideGroup, "");
+        for (const btn of els.agentBar.querySelectorAll(".agent-btn")) {
+          btn.classList.toggle("active", btn.dataset.agent === DEFAULT_AGENT);
+        }
+        mainPanZoom.reset();
+        renderAbilityFilter();
+        render();
+      }
+
+      // ---- Clean Thin Animated Polyline (Stand -> Bounces -> Land) ----
+      function buildPathPoints(coords) {
+        const pts = [];
+        if (coords?.stand) pts.push(coords.stand);
+        if (Array.isArray(coords?.bounces)) {
+          for (const b of coords.bounces) pts.push(b);
+        }
+        if (coords?.land) pts.push(coords.land);
+        return pts;
+      }
+
+      function makeAnimatedPolyline(points, highlighted = false) {
+        const ns = "http://www.w3.org/2000/svg";
+        const poly = document.createElementNS(ns, "polyline");
+        poly.setAttribute("points", points.map((p) => `${p.x},${p.y}`).join(" "));
+        poly.setAttribute("vector-effect", "non-scaling-stroke");
+        poly.setAttribute("class", "lineup-line" + (highlighted ? " highlighted" : ""));
+        return poly;
+      }
+
+      // ---- Auto-Clumping Close Land Pins ----
+      function landDistance(a, b) {
+        if (!a || !b) return Infinity;
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+
+      function buildAutoClumps(filtered) {
+        const candidates = filtered.filter((l) => l.coords?.land && !l.noClump);
+        const visited = new Set();
+        const clumps = []; // [{ id, x, y, items }]
+
+        for (let i = 0; i < candidates.length; i++) {
+          const seed = candidates[i];
+          if (visited.has(seed.id)) continue;
+          const queue = [seed];
+          visited.add(seed.id);
+          const group = [];
+
+          while (queue.length > 0) {
+            const cur = queue.shift();
+            group.push(cur);
+            for (const other of candidates) {
+              if (visited.has(other.id)) continue;
+              if (landDistance(cur.coords.land, other.coords.land) <= BULK_DISTANCE) {
+                visited.add(other.id);
+                queue.push(other);
+              }
+            }
+          }
+
+          if (group.length >= 2) {
+            const avgX = group.reduce((s, m) => s + m.coords.land.x, 0) / group.length;
+            const avgY = group.reduce((s, m) => s + m.coords.land.y, 0) / group.length;
+            clumps.push({ id: `clump_${clumps.length}`, x: avgX, y: avgY, items: group });
+          }
+        }
+        return clumps;
+      }
+
+      function resolveBulkConfirm(answer) {
+        els.bulkConfirmModal.classList.add("hidden");
+        if (state.bulkConfirmResolver) {
+          const fn = state.bulkConfirmResolver;
+          state.bulkConfirmResolver = null;
+          fn(answer);
+        }
+      }
+
+      function openBulkPickerModal(items) {
+        state.activeBulkIds = items.map((i) => i.id);
+        els.bulkPickerTitle.textContent = `${items.length} Clumped Lineups`;
+        els.bulkPickerList.innerHTML = "";
+
+        for (const item of items) {
+          const row = document.createElement("div");
+          row.className = "bulk-item";
+          row.addEventListener("click", () => {
+            closeBulkPickerModal();
+            openDetailModal(item.id);
+          });
+
+          const main = document.createElement("div");
+          main.className = "bulk-item-main";
+
+          const title = document.createElement("div");
+          title.className = "bulk-item-title";
+          title.textContent = item.title;
+          main.appendChild(title);
+
+          const meta = document.createElement("div");
+          meta.className = "bulk-item-meta";
+          if (item.ability) {
+            meta.appendChild(createAbilityIconEl(item.agent, item.ability, true));
+            const ab = document.createElement("span");
+            ab.textContent = item.ability;
+            meta.appendChild(ab);
+          }
+          meta.appendChild(
+            createPill(item.side, item.side === "Attack" ? "pill-attack" : "pill-defense")
+          );
+          const bc = item.coords?.bounces?.length || 0;
+          if (bc > 0) meta.appendChild(createPill(`${bc} Bounce`));
+          main.appendChild(meta);
+          row.appendChild(main);
+
+          const actions = document.createElement("div");
+          actions.style.cssText = "display:flex; gap:6px; flex-shrink:0;";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn btn-secondary btn-sm";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            closeBulkPickerModal();
+            openFormModal(item);
+          });
+          actions.appendChild(editBtn);
+
+          const unclumpBtn = document.createElement("button");
+          unclumpBtn.type = "button";
+          unclumpBtn.className = "btn btn-ghost btn-sm";
+          unclumpBtn.textContent = "Separate";
+          unclumpBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            item.noClump = true;
+            item.updatedAt = new Date().toISOString();
+            await persistLineupMeta(item, false);
+            await loadLineups();
+            const remaining = items
+              .filter((x) => x.id !== item.id)
+              .map((x) => state.lineups.find((l) => l.id === x.id))
+              .filter(Boolean);
+            if (remaining.length >= 2) openBulkPickerModal(remaining);
+            else closeBulkPickerModal();
+          });
+          actions.appendChild(unclumpBtn);
+
+          row.appendChild(actions);
+          els.bulkPickerList.appendChild(row);
+        }
+
+        els.bulkPickerModal.classList.remove("hidden");
+      }
+
+      function closeBulkPickerModal() {
+        els.bulkPickerModal.classList.add("hidden");
+        state.activeBulkIds = [];
+      }
+
+      function setHoveredLineups(ids, customTooltipText = null) {
+        const idSet = new Set(Array.isArray(ids) ? ids : (ids ? [ids] : []));
+        state.hoveredIds = idSet;
+
+        for (const card of els.lineupGrid.querySelectorAll(".card")) {
+          card.classList.toggle("highlighted", idSet.has(card.dataset.id));
+        }
+        for (const pin of els.mainMapPins.querySelectorAll(".map-pin")) {
+          const pinIds = (pin.dataset.ids || pin.dataset.id || "").split(",").filter(Boolean);
+          const match = pinIds.some((pid) => idSet.has(pid));
+          pin.classList.toggle("highlighted", match);
+        }
+        for (const poly of els.mainMapLines.querySelectorAll("polyline")) {
+          poly.classList.toggle("highlighted", idSet.has(poly.dataset.id));
+        }
+
+        if (customTooltipText && idSet.size > 0) {
+          els.mainMapTooltip.innerHTML = "";
+          const txt = document.createElement("span");
+          txt.textContent = customTooltipText;
+          els.mainMapTooltip.appendChild(txt);
+          els.mainMapTooltip.classList.remove("hidden");
+          return;
+        }
+
+        if (idSet.size === 1) {
+          const onlyId = [...idSet][0];
+          const item = state.lineups.find((l) => l.id === onlyId);
+          if (item) {
+            els.mainMapTooltip.innerHTML = "";
+            if (item.ability) {
+              els.mainMapTooltip.appendChild(createAbilityIconEl(item.agent, item.ability, true));
+            }
+            const bounceCount = item.coords?.bounces?.length || 0;
+            const bounceTxt = bounceCount > 0 ? ` · ${bounceCount} bounce` : "";
+            const txt = document.createElement("span");
+            txt.textContent = item.ability
+              ? `${item.title} (${item.ability} · ${item.side}${bounceTxt})`
+              : `${item.title} (${item.side}${bounceTxt})`;
+            els.mainMapTooltip.appendChild(txt);
+            els.mainMapTooltip.classList.remove("hidden");
+            return;
+          }
+        }
+        els.mainMapTooltip.classList.add("hidden");
+      }
+
+      function setHoveredLineup(id) {
+        setHoveredLineups(id ? [id] : []);
+      }
+
+      function renderMainMap(filtered) {
+        const selectedMap = state.filters.map;
+        if (!selectedMap) {
+          els.mapPanel.classList.add("hidden");
+          els.workspace.classList.add("no-map");
+          return;
+        }
+
+        els.mapPanel.classList.remove("hidden");
+        els.workspace.classList.remove("no-map");
+        els.mapPanelTitle.textContent = `${selectedMap} — Top View`;
+        applyMapImage(els.mainMapImg, els.mainMapFallback, selectedMap);
+        mainPanZoom.applyTransform();
+
+        els.mainMapLines.innerHTML = "";
+        els.mainMapPins.innerHTML = "";
+        els.mainMapTooltip.classList.add("hidden");
+
+        // Build Landing nodes (auto-clumped close pins + single land pins)
+        const autoClumps = buildAutoClumps(filtered);
+        const clumpedIds = new Set();
+        const landNodes = [];
+
+        for (const clump of autoClumps) {
+          for (const m of clump.items) clumpedIds.add(m.id);
+          landNodes.push({
+            key: clump.items.map((m) => m.id).sort().join(","),
+            x: clump.x,
+            y: clump.y,
+            items: clump.items,
+            isClump: true
+          });
+        }
+
+        for (const item of filtered) {
+          if (item.coords?.land && !clumpedIds.has(item.id)) {
+            landNodes.push({
+              key: item.id,
+              x: item.coords.land.x,
+              y: item.coords.land.y,
+              items: [item],
+              isClump: false
+            });
+          }
+        }
+
+        // Resolve currently selected Landing node (if any)
+        let selectedNode = null;
+        if (state.selectedLandIds && state.selectedLandIds.length > 0) {
+          const selSet = new Set(state.selectedLandIds);
+          selectedNode = landNodes.find((n) => n.items.some((it) => selSet.has(it.id))) || null;
+          state.selectedLandIds = selectedNode ? selectedNode.items.map((it) => it.id) : null;
+        }
+
+        // "Show All Landing Pins" button when a landing spot is selected
+        if (selectedNode) {
+          els.bulkCloseBtn.textContent = "← All Landing Points";
+          els.bulkCloseBtn.classList.remove("hidden");
+          els.bulkCloseBtn.onclick = () => {
+            state.selectedLandIds = null;
+            render();
+          };
+        } else {
+          els.bulkCloseBtn.classList.add("hidden");
+          els.bulkCloseBtn.onclick = null;
+        }
+
+        // 1. Always render ONLY Landing points first
+        for (const node of landNodes) {
+          const memberIds = node.items.map((m) => m.id);
+          const isSelected = selectedNode === node;
+          const isDimmed = Boolean(selectedNode && !isSelected);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            "map-pin " +
+            (node.isClump ? "map-pin-bulk" : "map-pin-land") +
+            (isSelected ? " highlighted" : "") +
+            (isDimmed ? " dimmed" : "");
+          btn.dataset.ids = memberIds.join(",");
+          btn.style.left = `${node.x}%`;
+          btn.style.top = `${node.y}%`;
+          btn.title = node.isClump
+            ? `${node.items.length} lineups land here — click to show firing points`
+            : `${node.items[0].title} — click to show firing point`;
+
+          if (node.isClump) {
+            const badge = document.createElement("span");
+            badge.className = "pin-count-badge";
+            badge.textContent = String(node.items.length);
+            btn.appendChild(badge);
+          }
+
+          btn.addEventListener("mouseenter", () => {
+            const tip = node.isClump
+              ? `${node.items.length} lineups land here — click to show firing points`
+              : `${node.items[0].title} (${node.items[0].side}) — click to show firing point`;
+            setHoveredLineups(memberIds, tip);
+          });
+          btn.addEventListener("mouseleave", () => setHoveredLineups([]));
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (isSelected) {
+              // Clicking the already-selected single Land pin opens its video if it has no Stand pin, else deselects
+              if (!node.isClump && !node.items[0].coords?.stand) {
+                openDetailModal(node.items[0].id);
+              } else {
+                state.selectedLandIds = null;
+                render();
+              }
+            } else {
+              state.selectedLandIds = memberIds;
+              render();
+            }
+          });
+          els.mainMapPins.appendChild(btn);
+        }
+
+        // 2. When a Landing point is clicked, reveal ONLY its Firing (Stand) points + Bounce corners + Animated lines
+        if (selectedNode) {
+          for (const item of selectedNode.items) {
+            const coords = normalizeCoords(item.coords);
+            const effectiveCoords = {
+              stand: coords.stand,
+              bounces: coords.bounces,
+              land: { x: selectedNode.x, y: selectedNode.y }
+            };
+            const pts = buildPathPoints(effectiveCoords);
+
+            if (pts.length >= 2) {
+              const poly = makeAnimatedPolyline(pts, state.hoveredIds.has(item.id));
+              poly.dataset.id = item.id;
+              els.mainMapLines.appendChild(poly);
+            }
+
+            const attachFiringHandlers = (pinBtn) => {
+              pinBtn.dataset.id = item.id;
+              pinBtn.addEventListener("mouseenter", () => setHoveredLineup(item.id));
+              pinBtn.addEventListener("mouseleave", () => setHoveredLineup(null));
+              pinBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openDetailModal(item.id);
+              });
+            };
+
+            if (coords.stand) {
+              const sBtn = document.createElement("button");
+              sBtn.type = "button";
+              sBtn.className = "map-pin map-pin-stand";
+              sBtn.style.left = `${coords.stand.x}%`;
+              sBtn.style.top = `${coords.stand.y}%`;
+              sBtn.title = `Fire from here: ${item.title} (click to play)`;
+              attachFiringHandlers(sBtn);
+              els.mainMapPins.appendChild(sBtn);
+            }
+
+            coords.bounces.forEach((b, idx) => {
+              const bBtn = document.createElement("button");
+              bBtn.type = "button";
+              bBtn.className = "map-pin map-pin-bounce";
+              bBtn.style.left = `${b.x}%`;
+              bBtn.style.top = `${b.y}%`;
+              bBtn.title = `Bounce #${idx + 1}: ${item.title}`;
+              attachFiringHandlers(bBtn);
+              els.mainMapPins.appendChild(bBtn);
+            });
+          }
+        }
+
+        if (selectedNode) {
+          const n = selectedNode.items.length;
+          els.mapHint.textContent =
+            `Showing ${n} firing ${n === 1 ? "point" : "points"} for this landing spot. Click any green firing point to watch, or click empty map to go back.`;
+        } else {
+          els.mapHint.textContent =
+            landNodes.length > 0
+              ? `${landNodes.length} landing ${landNodes.length === 1 ? "point" : "points"} on ${selectedMap}. Click a red landing point to see its firing points.`
+              : `Drag to pan, scroll to zoom. Place Stand & Land pins when adding/editing a lineup on ${selectedMap}.`;
+        }
+      }
+
+      // ---- Form Pin Picker Rendering ----
+      function setPinPlaceMode(mode) {
+        state.pinPlaceMode = mode;
+        els.pinModeStandBtn.classList.toggle("active-stand", mode === "stand");
+        els.pinModeBounceBtn.classList.toggle("active-bounce", mode === "bounce");
+        els.pinModeLandBtn.classList.toggle("active-land", mode === "land");
+      }
+
+      function renderFormMap() {
+        const mapName = els.formMap.value || DEFAULT_MAP;
+        applyMapImage(els.formMapImg, els.formMapFallback, mapName);
+        formPanZoom.applyTransform();
+
+        els.formMapLines.innerHTML = "";
+        els.formMapPins.innerHTML = "";
+
+        const { stand, bounces, land } = state.formCoords;
+        els.bounceBtnLabel.textContent = bounces.length > 0 ? `Add Bounce (${bounces.length})` : "Add Bounce";
+        els.undoBounceBtn.classList.toggle("hidden", bounces.length === 0);
+
+        const pts = buildPathPoints(state.formCoords);
+        if (pts.length >= 2) {
+          els.formMapLines.appendChild(makeAnimatedPolyline(pts, true));
+        }
+
+        if (stand) {
+          const pin = document.createElement("div");
+          pin.className = "map-pin map-pin-stand highlighted";
+          pin.style.left = `${stand.x}%`;
+          pin.style.top = `${stand.y}%`;
+          pin.style.pointerEvents = "none";
+          els.formMapPins.appendChild(pin);
+        }
+
+        bounces.forEach((b, idx) => {
+          const pin = document.createElement("button");
+          pin.type = "button";
+          pin.className = "map-pin map-pin-bounce highlighted";
+          pin.style.left = `${b.x}%`;
+          pin.style.top = `${b.y}%`;
+          pin.title = `Bounce #${idx + 1} (click to remove)`;
+          pin.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.formCoords.bounces.splice(idx, 1);
+            renderFormMap();
+          });
+          els.formMapPins.appendChild(pin);
+        });
+
+        if (land) {
+          const pin = document.createElement("div");
+          pin.className = "map-pin map-pin-land highlighted";
+          pin.style.left = `${land.x}%`;
+          pin.style.top = `${land.y}%`;
+          pin.style.pointerEvents = "none";
+          els.formMapPins.appendChild(pin);
+        }
+      }
+
+      // ---- Tabs & Archive Helpers ----
+      function setViewTab(tab) {
+        state.viewTab = tab === "archived" ? "archived" : "active";
+        const isArch = state.viewTab === "archived";
+        els.tabActiveBtn.classList.toggle("active", !isArch);
+        els.tabActiveBtn.setAttribute("aria-selected", String(!isArch));
+        els.tabArchivedBtn.classList.toggle("active", isArch);
+        els.tabArchivedBtn.setAttribute("aria-selected", String(isArch));
+        els.activeView.classList.toggle("hidden", isArch);
+        els.archivedView.classList.toggle("hidden", !isArch);
+        render();
+        if (!isArch) {
+          requestAnimationFrame(() => mainPanZoom.applyTransform());
+        }
+      }
+
+      async function setLineupArchived(item, archived) {
+        if (!item) return;
+        item.archived = Boolean(archived);
+        item.updatedAt = new Date().toISOString();
+        if (item.archived && state.selectedLandIds) {
+          state.selectedLandIds = state.selectedLandIds.filter((id) => id !== item.id);
+          if (state.selectedLandIds.length === 0) state.selectedLandIds = null;
+        }
+        try {
+          await persistLineupMeta(item, false);
+        } catch (err) {
+          console.warn("Archive persist warning:", err);
+        }
+        await loadLineups();
+      }
+
+      function getFilteredArchivedLineups() {
+        const q = state.archivedFilters.search.trim().toLowerCase();
+        return state.lineups.filter((item) => {
+          if (!item.archived) return false;
+          if (state.archivedFilters.agent && item.agent !== state.archivedFilters.agent) return false;
+          if (state.archivedFilters.map && item.map !== state.archivedFilters.map) return false;
+          if (q) {
+            const haystack = [
+              item.title, item.map, item.agent, item.ability,
+              item.side, item.notes, ...(item.tags || [])
+            ].join(" ").toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function createLineupCard(item, { isArchived = false } = {}) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.dataset.id = item.id;
+        card.tabIndex = 0;
+        card.addEventListener("click", () => openDetailModal(item.id));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openDetailModal(item.id);
+          }
+        });
+
+        const thumb = document.createElement("div");
+        thumb.className = "card-thumb";
+
+        const video = document.createElement("video");
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        thumb.appendChild(video);
+
+        getVideoUrlForLineup(item).then((url) => {
+          if (url) video.src = `${url}#t=0.1`;
+        });
+
+        card.addEventListener("mouseenter", () => {
+          if (video.src) video.play().catch(() => {});
+          if (!isArchived) setHoveredLineup(item.id);
+        });
+        card.addEventListener("mouseleave", () => {
+          video.pause();
+          if (video.readyState >= 1) video.currentTime = 0.1;
+          if (!isArchived) setHoveredLineup(null);
+        });
+
+        const overlay = document.createElement("div");
+        overlay.className = "card-badge-overlay";
+        overlay.appendChild(createPill(item.map));
+        overlay.appendChild(
+          createPill(item.side, item.side === "Attack" ? "pill-attack" : "pill-defense")
+        );
+        thumb.appendChild(overlay);
+
+        const actionsWrap = document.createElement("div");
+        actionsWrap.className = "card-actions-overlay";
+
+        if (isArchived) {
+          const enableBtn = document.createElement("button");
+          enableBtn.type = "button";
+          enableBtn.className = "card-edit-btn enable";
+          enableBtn.textContent = "Enable";
+          enableBtn.title = `Re-enable ${item.title}`;
+          enableBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            await setLineupArchived(item, false);
+          });
+          actionsWrap.appendChild(enableBtn);
+        } else {
+          const archiveBtn = document.createElement("button");
+          archiveBtn.type = "button";
+          archiveBtn.className = "card-edit-btn archive";
+          archiveBtn.textContent = "Archive";
+          archiveBtn.title = `Archive ${item.title}`;
+          archiveBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            await setLineupArchived(item, true);
+          });
+          actionsWrap.appendChild(archiveBtn);
+        }
+
+        const cardEditBtn = document.createElement("button");
+        cardEditBtn.type = "button";
+        cardEditBtn.className = "card-edit-btn";
+        cardEditBtn.textContent = "Edit";
+        cardEditBtn.title = `Edit ${item.title}`;
+        cardEditBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openFormModal(item);
+        });
+        actionsWrap.appendChild(cardEditBtn);
+
+        thumb.appendChild(actionsWrap);
+        card.appendChild(thumb);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const title = document.createElement("h3");
+        title.className = "card-title";
+        title.textContent = item.title;
+        body.appendChild(title);
+
+        const sub = document.createElement("div");
+        sub.className = "card-sub";
+        sub.appendChild(createAgentImg(item.agent, "agent-avatar-sm"));
+        const agentSpan = document.createElement("span");
+        agentSpan.textContent = item.agent;
+        sub.appendChild(agentSpan);
+        if (item.ability) {
+          const sep = document.createElement("span");
+          sep.textContent = "·";
+          sub.appendChild(sep);
+          sub.appendChild(createAbilityIconEl(item.agent, item.ability, true));
+          const abSpan = document.createElement("span");
+          abSpan.textContent = item.ability;
+          sub.appendChild(abSpan);
+        }
+        body.appendChild(sub);
+
+        if (item.tags && item.tags.length > 0) {
+          const tagList = document.createElement("div");
+          tagList.className = "tag-list";
+          for (const t of item.tags.slice(0, 5)) {
+            const tagEl = document.createElement("span");
+            tagEl.className = "tag";
+            tagEl.textContent = t;
+            tagList.appendChild(tagEl);
+          }
+          body.appendChild(tagList);
+        }
+
+        card.appendChild(body);
+        return card;
+      }
+
+      function renderArchivedView() {
+        const allArchived = state.lineups.filter((l) => l.archived);
+        const filteredArch = getFilteredArchivedLineups();
+
+        els.archivedCountPill.textContent =
+          filteredArch.length === allArchived.length
+            ? `${allArchived.length} archived`
+            : `${filteredArch.length} / ${allArchived.length} archived`;
+
+        els.enableAllArchivedBtn.classList.toggle("hidden", filteredArch.length === 0);
+        els.enableAllArchivedBtn.textContent =
+          filteredArch.length === allArchived.length
+            ? `Enable All (${filteredArch.length})`
+            : `Enable Shown (${filteredArch.length})`;
+
+        els.archivedGrid.innerHTML = "";
+        if (filteredArch.length === 0) {
+          els.archivedEmptyState.classList.remove("hidden");
+          els.archivedEmptyMessage.textContent =
+            allArchived.length === 0
+              ? "No archived lineups yet. Click Archive on any lineup to move it here without deleting."
+              : "No archived lineups match your current filter.";
+          return;
+        }
+
+        els.archivedEmptyState.classList.add("hidden");
+        for (const item of filteredArch) {
+          els.archivedGrid.appendChild(createLineupCard(item, { isArchived: true }));
+        }
+      }
+
+      // ---- Main Grid Rendering ----
+      function render() {
+        const totalArchived = state.lineups.filter((l) => l.archived).length;
+        els.archivedTabCount.textContent = String(totalArchived);
+        els.archivedTabCount.classList.toggle("hidden", totalArchived === 0);
+
+        if (state.viewTab === "archived") {
+          renderArchivedView();
+          return;
+        }
+
+        const filtered = getFilteredLineups();
+        renderMainMap(filtered);
+
+        const displayed =
+          state.selectedLandIds && state.selectedLandIds.length > 0
+            ? filtered.filter((item) => state.selectedLandIds.includes(item.id))
+            : filtered;
+
+        const agentTotal = state.lineups.filter((l) => !l.archived && l.agent === state.filters.agent).length;
+        els.lineupCount.textContent =
+          displayed.length === agentTotal
+            ? `${agentTotal} ${state.filters.agent} ${agentTotal === 1 ? "lineup" : "lineups"}`
+            : `${displayed.length} / ${agentTotal} ${state.filters.agent} lineups`;
+
+        els.lineupGrid.innerHTML = "";
+
+        if (displayed.length === 0) {
+          els.emptyState.classList.remove("hidden");
+          const mapLabel = state.filters.map ? ` on ${state.filters.map}` : "";
+          els.emptyMessage.innerHTML = "";
+          const p = document.createElement("span");
+          p.textContent = `No ${state.filters.agent} lineups${mapLabel} yet.`;
+          els.emptyMessage.appendChild(p);
+
+          // Show 1-click jump pills if this agent has active lineups on other maps
+          const otherMaps = new Map();
+          for (const l of state.lineups) {
+            if (!l.archived && l.agent === state.filters.agent && l.map !== state.filters.map) {
+              otherMaps.set(l.map, (otherMaps.get(l.map) || 0) + 1);
+            }
+          }
+          if (otherMaps.size > 0) {
+            const jumpWrap = document.createElement("div");
+            jumpWrap.style.cssText = "display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:10px;";
+            for (const [m, cnt] of otherMaps.entries()) {
+              const jbtn = document.createElement("button");
+              jbtn.type = "button";
+              jbtn.className = "btn btn-secondary btn-sm";
+              jbtn.textContent = `Go to ${m} (${cnt})`;
+              jbtn.addEventListener("click", () => {
+                if (state.rankedOnly && !state.rankedPool.includes(m)) {
+                  state.rankedOnly = false;
+                  els.rankedPoolToggle.checked = false;
+                }
+                state.selectedLandIds = null;
+                state.filters.map = m;
+                renderFilterMapOptions();
+                mainPanZoom.reset();
+                render();
+              });
+              jumpWrap.appendChild(jbtn);
+            }
+            els.emptyMessage.appendChild(jumpWrap);
+          }
+
+          els.emptyActionBtn.textContent = `+ Add ${state.filters.agent} Lineup`;
+          els.emptyActionBtn.onclick = () => openFormModal(null);
+          return;
+        }
+
+        els.emptyState.classList.add("hidden");
+
+        for (const item of displayed) {
+          els.lineupGrid.appendChild(createLineupCard(item, { isArchived: false }));
+        }
+      }
+
+      // ---- Detail Modal ----
+      async function openDetailModal(id) {
+        const item = state.lineups.find((l) => l.id === id);
+        if (!item) return;
+
+        state.activeLineupId = id;
+        els.detailTitle.textContent = item.title;
+        els.detailMeta.innerHTML = "";
+        els.detailMeta.appendChild(createPill(item.map));
+
+        const agentPill = document.createElement("span");
+        agentPill.className = "pill";
+        agentPill.appendChild(createAgentImg(item.agent, "agent-avatar-sm"));
+        agentPill.appendChild(document.createTextNode(item.agent));
+        els.detailMeta.appendChild(agentPill);
+
+        if (item.ability) {
+          const abPill = document.createElement("span");
+          abPill.className = "pill";
+          abPill.appendChild(createAbilityIconEl(item.agent, item.ability, true));
+          abPill.appendChild(document.createTextNode(item.ability));
+          els.detailMeta.appendChild(abPill);
+        }
+
+        els.detailMeta.appendChild(
+          createPill(item.side, item.side === "Attack" ? "pill-attack" : "pill-defense")
+        );
+
+        const bounceCount = item.coords?.bounces?.length || 0;
+        if (bounceCount > 0) {
+          els.detailMeta.appendChild(createPill(`${bounceCount} Bounce`));
+        }
+        if (item.archived) {
+          els.detailMeta.appendChild(createPill("Archived", "pill-archived"));
+        }
+
+        els.archiveLineupBtn.textContent = item.archived ? "Enable" : "Archive";
+        els.archiveLineupBtn.className = item.archived ? "btn btn-enable" : "btn btn-secondary";
+
+        els.detailTags.innerHTML = "";
+        for (const t of item.tags || []) {
+          const span = document.createElement("span");
+          span.className = "tag";
+          span.textContent = t;
+          els.detailTags.appendChild(span);
+        }
+
+        if (item.notes) {
+          els.detailNotes.textContent = item.notes;
+          els.detailNotesWrap.classList.remove("hidden");
+        } else {
+          els.detailNotesWrap.classList.add("hidden");
+        }
+
+        const url = await getVideoUrlForLineup(item);
+        els.detailVideo.src = url;
+        els.detailVideo.loop = els.loopToggle.checked;
+        setPlaybackSpeed(1);
+        els.detailModal.classList.remove("hidden");
+        els.detailVideo.play().catch(() => {});
+      }
+
+      function closeDetailModal() {
+        els.detailVideo.pause();
+        els.detailVideo.removeAttribute("src");
+        els.detailVideo.load();
+        els.detailModal.classList.add("hidden");
+        state.activeLineupId = null;
+      }
+
+      function setPlaybackSpeed(rate) {
+        els.detailVideo.playbackRate = rate;
+        for (const btn of els.speedGroup.querySelectorAll(".speed-btn")) {
+          btn.classList.toggle("active", Number(btn.dataset.rate) === rate);
+        }
+      }
+
+      // ---- Form Modal ----
+      function clearPreviewObjectUrl() {
+        if (state.previewObjectUrl) {
+          URL.revokeObjectURL(state.previewObjectUrl);
+          state.previewObjectUrl = null;
+        }
+      }
+
+      function showFormError(msg) {
+        if (!msg) {
+          els.formError.classList.add("hidden");
+          els.formError.textContent = "";
+          return;
+        }
+        els.formError.textContent = msg;
+        els.formError.classList.remove("hidden");
+      }
+
+      async function openFormModal(lineup = null) {
+        clearPreviewObjectUrl();
+        state.selectedFile = null;
+        state.selectedTags.clear();
+        els.formVideoInput.value = "";
+        showFormError("");
+
+        if (lineup) {
+          els.formModalTitle.textContent = "Edit Lineup";
+          els.formSubmitBtn.textContent = "Save Changes";
+          els.formId.value = lineup.id;
+          els.formExistingVideoId.value = lineup.videoId || lineup.videoFile || "";
+          els.formTitle.value = lineup.title;
+          els.formMap.value = lineup.map;
+          els.formSide.value = lineup.side;
+          els.formNotes.value = lineup.notes || "";
+          setFormAgent(lineup.agent, false);
+          els.formAbility.value = lineup.ability || "";
+          syncFormAbilityQuickUI();
+
+          state.formCoords = normalizeCoords(lineup.coords);
+
+          const customTags = [];
+          for (const t of lineup.tags || []) {
+            if (VALO_DATA.commonTags.includes(t)) state.selectedTags.add(t);
+            else customTags.push(t);
+          }
+          els.formCustomTags.value = customTags.join(", ");
+          syncTagPickerUI();
+
+          els.dropZoneLabel.innerHTML =
+            "Current clip loaded. Drag &amp; drop or <strong>click to replace</strong> (.mp4 / .webm)";
+          const url = await getVideoUrlForLineup(lineup);
+          if (url) {
+            els.formVideoPreview.src = url;
+            els.formVideoPreview.classList.remove("hidden");
+          }
+        } else {
+          els.formModalTitle.textContent = "Add Lineup";
+          els.formSubmitBtn.textContent = "Save Lineup";
+          els.formId.value = "";
+          els.formExistingVideoId.value = "";
+          els.formTitle.value = "";
+          els.formMap.value = state.filters.map || DEFAULT_MAP;
+          els.formSide.value = state.filters.side || "Attack";
+          els.formCustomTags.value = "";
+          els.formNotes.value = "";
+          state.formCoords = { stand: null, bounces: [], land: null };
+          setFormAgent(state.filters.agent || DEFAULT_AGENT, true);
+          if (state.filters.ability) {
+            els.formAbility.value = state.filters.ability;
+            syncFormAbilityQuickUI();
+          }
+          syncTagPickerUI();
+
+          els.dropZoneLabel.innerHTML =
+            "Drag &amp; drop a video clip here, or <strong>click to browse</strong>";
+          els.formVideoPreview.removeAttribute("src");
+          els.formVideoPreview.classList.add("hidden");
+        }
+
+        setPinPlaceMode("stand");
+        els.formModal.classList.remove("hidden");
+        // Reset pan/zoom after modal is visible so clientWidth/clientHeight are non-zero
+        requestAnimationFrame(() => {
+          formPanZoom.reset();
+          renderFormMap();
+        });
+        els.formTitle.focus();
+      }
+
+      function closeFormModal() {
+        if (state.saving) return;
+        els.formVideoPreview.pause();
+        clearPreviewObjectUrl();
+        els.formModal.classList.add("hidden");
+      }
+
+      function handleSelectedFile(file) {
+        if (!file) return;
+        const lower = file.name.toLowerCase();
+        const validExt = lower.endsWith(".mp4") || lower.endsWith(".webm");
+        const validType = file.type === "video/mp4" || file.type === "video/webm";
+        if (!validExt && !validType) {
+          showFormError("Please select an .mp4 or .webm video file.");
+          return;
+        }
+        showFormError("");
+        clearPreviewObjectUrl();
+        state.selectedFile = file;
+        state.previewObjectUrl = URL.createObjectURL(file);
+        els.formVideoPreview.src = state.previewObjectUrl;
+        els.formVideoPreview.classList.remove("hidden");
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+        els.dropZoneLabel.textContent = `Selected: ${file.name} (${sizeMb} MB) — click or drop to change`;
+      }
+
+      async function handleFormSubmit(e) {
+        e.preventDefault();
+        if (state.saving) return;
+
+        const existingId = els.formId.value.trim();
+        const existingRecord = existingId
+          ? state.lineups.find((l) => l.id === existingId)
+          : null;
+        const title = els.formTitle.value.trim();
+        const map = els.formMap.value;
+        const agent = els.formAgent.value || DEFAULT_AGENT;
+        const ability = els.formAbility.value.trim();
+        const side = els.formSide.value;
+        const notes = els.formNotes.value.trim();
+        let videoId = existingRecord?.videoId || "";
+        let existingVideoFile = existingRecord?.videoFile || "";
+        let videoSize = existingRecord ? existingRecord.videoSize || 0 : 0;
+
+        if (!title) {
+          showFormError("Please enter a title for the lineup.");
+          els.formTitle.focus();
+          return;
+        }
+        if (!state.selectedFile && !videoId && !existingVideoFile) {
+          showFormError("Please select an .mp4 or .webm video clip.");
+          return;
+        }
+
+        const seen = new Set();
+        const tags = [];
+        for (const t of [
+          ...state.selectedTags,
+          ...els.formCustomTags.value.split(",").map((s) => s.trim()).filter(Boolean)
+        ]) {
+          if (!seen.has(t.toLowerCase())) {
+            seen.add(t.toLowerCase());
+            tags.push(t);
+          }
+        }
+
+        state.saving = true;
+        els.formSubmitBtn.disabled = true;
+        els.formSubmitBtn.textContent = "Saving...";
+        showFormError("");
+
+        try {
+          const coords = normalizeCoords(state.formCoords);
+          const oldVideoId = videoId;
+          let uploadedVideoRec = null;
+          let serverVideoFile = existingVideoFile;
+
+          if (state.serverMode) {
+            if (state.selectedFile) {
+              const upRes = await fetch(
+                `${SERVER_BASE}/api/lineups/upload?filename=${encodeURIComponent(state.selectedFile.name)}`,
+                { method: "POST", body: state.selectedFile }
+              );
+              const upData = await upRes.json();
+              if (!upRes.ok) throw new Error(upData.error || "Video upload failed.");
+              serverVideoFile = upData.videoFile;
+              videoSize = upData.size || state.selectedFile.size;
+            }
+          } else if (state.selectedFile) {
+            if (!state.db) throw new Error("Browser IndexedDB unavailable to store a new video file offline.");
+            const buffer = await state.selectedFile.arrayBuffer();
+            const lower = state.selectedFile.name.toLowerCase();
+            const mime = state.selectedFile.type || (lower.endsWith(".webm") ? "video/webm" : "video/mp4");
+            const newVideoId = makeId();
+            uploadedVideoRec = {
+              id: newVideoId,
+              name: state.selectedFile.name,
+              type: mime,
+              size: state.selectedFile.size,
+              buffer
+            };
+            await dbPut(STORE_VIDEOS, uploadedVideoRec);
+            videoId = newVideoId;
+            videoSize = state.selectedFile.size;
+          }
+
+          const now = new Date().toISOString();
+          let record = {
+            id: existingId || makeId(),
+            title,
+            map,
+            agent,
+            ability,
+            side,
+            tags,
+            notes,
+            videoId,
+            videoFile: serverVideoFile,
+            videoSize,
+            coords,
+            noClump: Boolean(existingRecord?.noClump),
+            archived: Boolean(existingRecord?.archived),
+            fileJsonName: existingRecord?.fileJsonName || null,
+            fileVideoName: existingRecord?.fileVideoName || null,
+            createdAt: existingRecord?.createdAt || now,
+            updatedAt: now
+          };
+
+          if (state.serverMode) {
+            record = await persistLineupMeta(record, !existingId);
+          } else {
+            saveLocalEdit(record);
+            if (state.db) {
+              try { await dbPut(STORE_LINEUPS, record); } catch (_) {}
+            }
+            await writeLineupToConnectedFolder(
+              record,
+              uploadedVideoRec,
+              existingRecord?.fileJsonName || null,
+              existingRecord?.fileVideoName || null
+            );
+          }
+
+          if (!state.serverMode && oldVideoId && oldVideoId !== videoId && state.db) {
+            await dbDelete(STORE_VIDEOS, oldVideoId);
+            revokeVideoUrl(oldVideoId);
+          }
+
+          if (state.filters.agent !== record.agent) {
+            selectFilterAgent(record.agent);
+          }
+          if (state.rankedOnly && !state.rankedPool.includes(record.map)) {
+            state.rankedOnly = false;
+            els.rankedPoolToggle.checked = false;
+            renderFilterMapOptions();
+          }
+          if (state.filters.map && state.filters.map !== record.map) {
+            state.filters.map = record.map;
+            els.filterMap.value = record.map;
+            mainPanZoom.reset();
+          }
+
+          if (!existingId && state.viewTab === "archived") {
+            setViewTab("active");
+          }
+          await loadLineups();
+          state.saving = false;
+          closeFormModal();
+          openDetailModal(record.id);
+        } catch (err) {
+          showFormError(err?.message || "Failed to save lineup in browser storage.");
+        } finally {
+          state.saving = false;
+          els.formSubmitBtn.disabled = false;
+          els.formSubmitBtn.textContent = existingId ? "Save Changes" : "Save Lineup";
+        }
+      }
+
+      async function handleDeleteActive() {
+        const id = state.activeLineupId;
+        if (!id) return;
+        const item = state.lineups.find((l) => l.id === id);
+        if (!item) return;
+
+        if (!window.confirm(`Delete "${item.title}"?`)) return;
+
+        const oldGroup = item.bulkGroupId;
+        if (state.serverMode) {
+          await fetch(`${SERVER_BASE}/api/lineups/${encodeURIComponent(id)}`, { method: "DELETE" });
+        } else {
+          if (item._fromDiskManifest) hideManifestId(id);
+          removeLocalEdit(id);
+          if (state.db) {
+            await dbDelete(STORE_LINEUPS, id);
+            if (item.videoId) {
+              await dbDelete(STORE_VIDEOS, item.videoId);
+              revokeVideoUrl(item.videoId);
+            }
+          }
+          await deleteLineupFromConnectedFolder(item);
+        }
+        closeDetailModal();
+        await loadLineups();
+      }
+
+      function openConfigModal() {
+        updateFolderUI();
+        els.rankedPoolInput.value = state.rankedPool.join(", ");
+        renderPoolPreview(state.rankedPool);
+        els.configModal.classList.remove("hidden");
+      }
+
+      function closeConfigModal() {
+        els.configModal.classList.add("hidden");
+      }
+
+      function bindEvents() {
+        els.tabActiveBtn.addEventListener("click", () => setViewTab("active"));
+        els.tabArchivedBtn.addEventListener("click", () => setViewTab("archived"));
+        els.backToActiveBtn.addEventListener("click", () => setViewTab("active"));
+        els.archivedFilterAgent.addEventListener("change", (e) => {
+          state.archivedFilters.agent = e.target.value;
+          renderArchivedView();
+        });
+        els.archivedFilterMap.addEventListener("change", (e) => {
+          state.archivedFilters.map = e.target.value;
+          renderArchivedView();
+        });
+        els.archivedFilterSearch.addEventListener("input", (e) => {
+          state.archivedFilters.search = e.target.value;
+          renderArchivedView();
+        });
+        els.enableAllArchivedBtn.addEventListener("click", async () => {
+          const targets = getFilteredArchivedLineups();
+          if (targets.length === 0) return;
+          for (const item of targets) {
+            item.archived = false;
+            item.updatedAt = new Date().toISOString();
+            try {
+              await persistLineupMeta(item, false);
+            } catch (_) {}
+          }
+          await loadLineups();
+        });
+
+        els.openConfigBtn.addEventListener("click", openConfigModal);
+        els.autoLoadResumeBtn.addEventListener("click", resumeSavedFolder);
+        els.autoLoadChangeBtn.addEventListener("click", connectLineupsFolder);
+        els.autoLoadDismissBtn.addEventListener("click", () => els.autoLoadBanner.classList.add("hidden"));
+        els.resumeFolderBtn.addEventListener("click", resumeSavedFolder);
+        els.connectFolderBtn.addEventListener("click", connectLineupsFolder);
+        els.syncFolderBtn.addEventListener("click", syncWithConnectedFolder);
+        els.disconnectFolderBtn.addEventListener("click", async () => {
+          state.dirHandle = null;
+          state.savedDirHandle = null;
+          await dbDelete(STORE_SETTINGS, "dirHandle");
+          updateFolderUI("Disconnected from folder.");
+        });
+        els.loadFolderBtn.addEventListener("click", () => els.loadFolderInput.click());
+        els.loadFolderInput.addEventListener("change", (e) => {
+          importFromFileList(e.target.files);
+          els.loadFolderInput.value = "";
+        });
+        els.exportAllFilesBtn.addEventListener("click", async () => {
+          if (state.lineups.length === 0) {
+            updateFolderUI("No lineups to export yet.");
+            return;
+          }
+          updateFolderUI(`Downloading ${state.lineups.length} lineup(s) as 1-by-1 files...`);
+          for (const item of state.lineups) {
+            await downloadLineupOneByOne(item);
+            await new Promise((r) => setTimeout(r, 250));
+          }
+          updateFolderUI(`Downloaded ${state.lineups.length} lineup(s) as 1-by-1 files. Move them into ./lineups/!`);
+        });
+
+        els.saveFileLineupBtn.addEventListener("click", async () => {
+          const item = state.lineups.find((l) => l.id === state.activeLineupId);
+          if (!item) return;
+          if (state.dirHandle) {
+            const vid = item.videoId ? await dbGet(STORE_VIDEOS, item.videoId) : null;
+            await writeLineupToConnectedFolder(item, vid);
+          } else {
+            await downloadLineupOneByOne(item);
+          }
+        });
+
+        els.bulkConfirmYesBtn.addEventListener("click", () => resolveBulkConfirm(true));
+        els.bulkConfirmNoBtn.addEventListener("click", () => resolveBulkConfirm(false));
+        els.bulkConfirmBackdrop.addEventListener("click", () => resolveBulkConfirm(false));
+
+        els.openAddBtn.addEventListener("click", () => openFormModal(null));
+        els.clearFiltersBtn.addEventListener("click", resetFilters);
+
+        els.filterMap.addEventListener("change", (e) => {
+          state.filters.map = e.target.value;
+          state.selectedLandIds = null;
+          mainPanZoom.reset();
+          render();
+        });
+
+        els.rankedPoolToggle.addEventListener("change", (e) => {
+          state.rankedOnly = e.target.checked;
+          state.selectedLandIds = null;
+          renderFilterMapOptions();
+          render();
+        });
+
+        els.rankedPoolInput.addEventListener("input", () => {
+          const parsed = parseMapPoolText(els.rankedPoolInput.value);
+          if (parsed.length > 0) {
+            saveRankedPool(parsed);
+            if (!state.rankedOnly) {
+              state.rankedOnly = true;
+              els.rankedPoolToggle.checked = true;
+            }
+            renderPoolPreview(parsed);
+            renderFilterMapOptions();
+            render();
+          } else {
+            renderPoolPreview([], true);
+          }
+        });
+
+        els.resetPoolBtn.addEventListener("click", () => {
+          saveRankedPool(DEFAULT_RANKED_POOL);
+          els.rankedPoolInput.value = state.rankedPool.join(", ");
+          state.rankedOnly = true;
+          els.rankedPoolToggle.checked = true;
+          renderPoolPreview(state.rankedPool);
+          renderFilterMapOptions();
+          render();
+        });
+
+        els.rankedPoolInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            closeConfigModal();
+          }
+        });
+        els.filterSearch.addEventListener("input", (e) => {
+          state.filters.search = e.target.value;
+          render();
+        });
+
+        els.filterSideGroup.addEventListener("click", (e) => {
+          const btn = e.target.closest(".seg-btn");
+          if (!btn) return;
+          state.filters.side = btn.dataset.value;
+          state.selectedLandIds = null;
+          setSegActive(els.filterSideGroup, btn.dataset.value);
+          render();
+        });
+
+        els.loopToggle.addEventListener("change", () => {
+          els.detailVideo.loop = els.loopToggle.checked;
+        });
+
+        els.speedGroup.addEventListener("click", (e) => {
+          const btn = e.target.closest(".speed-btn");
+          if (!btn) return;
+          setPlaybackSpeed(Number(btn.dataset.rate));
+        });
+
+        els.archiveLineupBtn.addEventListener("click", async () => {
+          const item = state.lineups.find((l) => l.id === state.activeLineupId);
+          if (!item) return;
+          const nextArchived = !item.archived;
+          closeDetailModal();
+          await setLineupArchived(item, nextArchived);
+        });
+
+        els.editLineupBtn.addEventListener("click", () => {
+          const item = state.lineups.find((l) => l.id === state.activeLineupId);
+          if (!item) return;
+          closeDetailModal();
+          openFormModal(item);
+        });
+
+        els.deleteLineupBtn.addEventListener("click", handleDeleteActive);
+
+        document.querySelectorAll("[data-close='detail']").forEach((el) =>
+          el.addEventListener("click", closeDetailModal)
+        );
+        document.querySelectorAll("[data-close='form']").forEach((el) =>
+          el.addEventListener("click", closeFormModal)
+        );
+        document.querySelectorAll("[data-close='bulkPicker']").forEach((el) =>
+          el.addEventListener("click", closeBulkPickerModal)
+        );
+        document.querySelectorAll("[data-close='config']").forEach((el) =>
+          el.addEventListener("click", closeConfigModal)
+        );
+
+        els.formAbility.addEventListener("input", syncFormAbilityQuickUI);
+        els.formMap.addEventListener("change", () => {
+          state.formCoords = { stand: null, bounces: [], land: null };
+          formPanZoom.reset();
+          renderFormMap();
+        });
+        els.pinModeStandBtn.addEventListener("click", () => setPinPlaceMode("stand"));
+        els.pinModeBounceBtn.addEventListener("click", () => setPinPlaceMode("bounce"));
+        els.pinModeLandBtn.addEventListener("click", () => setPinPlaceMode("land"));
+        els.undoBounceBtn.addEventListener("click", () => {
+          state.formCoords.bounces.pop();
+          renderFormMap();
+        });
+        els.clearPinsBtn.addEventListener("click", () => {
+          state.formCoords = { stand: null, bounces: [], land: null };
+          setPinPlaceMode("stand");
+          renderFormMap();
+        });
+
+        els.dropZone.addEventListener("click", (e) => {
+          if (e.target === els.formVideoPreview) return;
+          els.formVideoInput.click();
+        });
+        els.dropZone.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            els.formVideoInput.click();
+          }
+        });
+        els.dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          els.dropZone.classList.add("dragover");
+        });
+        els.dropZone.addEventListener("dragleave", () => els.dropZone.classList.remove("dragover"));
+        els.dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          els.dropZone.classList.remove("dragover");
+          handleSelectedFile(e.dataTransfer?.files?.[0]);
+        });
+        els.formVideoInput.addEventListener("change", (e) => handleSelectedFile(e.target.files?.[0]));
+
+        els.lineupForm.addEventListener("submit", handleFormSubmit);
+
+        document.addEventListener("keydown", (e) => {
+          const confirmOpen = !els.bulkConfirmModal.classList.contains("hidden");
+          const bulkOpen = !els.bulkPickerModal.classList.contains("hidden");
+          const configOpen = !els.configModal.classList.contains("hidden");
+          const detailOpen = !els.detailModal.classList.contains("hidden");
+          const formOpen = !els.formModal.classList.contains("hidden");
+
+          if (e.key === "Escape") {
+            if (confirmOpen) resolveBulkConfirm(false);
+            else if (bulkOpen) closeBulkPickerModal();
+            else if (configOpen) closeConfigModal();
+            else if (formOpen) closeFormModal();
+            else if (detailOpen) closeDetailModal();
+            else if (state.selectedLandIds) {
+              state.selectedLandIds = null;
+              render();
+            }
+            return;
+          }
+
+          if (detailOpen && !confirmOpen && !bulkOpen && !configOpen && e.key === " " && document.activeElement?.tagName !== "BUTTON") {
+            e.preventDefault();
+            if (els.detailVideo.paused) els.detailVideo.play().catch(() => {});
+            else els.detailVideo.pause();
+            return;
+          }
+
+          const tag = document.activeElement?.tagName;
+          const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+          if (!detailOpen && !formOpen && !confirmOpen && !bulkOpen && !configOpen && !inInput && e.key === "/") {
+            e.preventDefault();
+            (state.viewTab === "archived" ? els.archivedFilterSearch : els.filterSearch).focus();
+          }
+        });
+
+        window.addEventListener("beforeunload", () => {
+          for (const url of state.videoUrls.values()) URL.revokeObjectURL(url);
+          clearPreviewObjectUrl();
+        });
+      }
+
+      function autoJumpToPopulatedMap() {
+        if (state.filters.map && getFilteredLineups().length === 0) {
+          const visible = getVisibleMaps();
+          const firstWithData = visible.find((m) =>
+            state.lineups.some((l) => !l.archived && l.agent === state.filters.agent && l.map === m)
+          );
+          if (firstWithData) {
+            state.filters.map = firstWithData;
+            renderFilterMapOptions();
+            mainPanZoom.reset();
+            render();
+          }
+        }
+      }
+
+      async function init() {
+        buildAgentBar();
+        buildFormAgentPicker();
+        populateMaps();
+        buildTagPicker();
+        renderAbilityFilter();
+        bindEvents();
+
+        // 1. Instantly render ./lineups/index.js if present (0ms load, works with NO terminal!)
+        if (Array.isArray(window.VALO_LOCAL_LINEUPS) && window.VALO_LOCAL_LINEUPS.length > 0) {
+          await loadLineups();
+          autoJumpToPopulatedMap();
+        }
+
+        // 2. Check if local studio_server.py is running (quick 500ms probe)
+        await probeLocalServer();
+
+        // 3. Open IndexedDB non-fatally
+        try {
+          state.db = await openDB();
+        } catch (err) {
+          console.warn("IndexedDB skipped:", err);
+        }
+
+        if (state.serverMode) {
+          await loadLineups();
+          autoJumpToPopulatedMap();
+          updateFolderUI();
+          return;
+        }
+
+        if (state.db) {
+          try {
+            const savedDir = await dbGet(STORE_SETTINGS, "dirHandle");
+            if (savedDir?.value) {
+              state.savedDirHandle = savedDir.value;
+              const perm = await savedDir.value.queryPermission({ mode: "readwrite" });
+              if (perm === "granted") {
+                state.dirHandle = savedDir.value;
+              }
+            }
+          } catch (_) {}
+        }
+
+        await loadLineups();
+        autoJumpToPopulatedMap();
+        updateFolderUI();
+        if (state.dirHandle) {
+          await syncWithConnectedFolder();
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
